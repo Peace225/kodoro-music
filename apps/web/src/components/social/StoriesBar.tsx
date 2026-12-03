@@ -136,7 +136,14 @@ export function StoriesBar({ initialStories = DEFAULT_STORIES }: { initialStorie
       avatar: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150",
     };
 
-    setStoriesList([storiesList[0], newStory, ...storiesList.slice(1)]);
+    setStoriesList((previous) => [
+      previous.find((story) => story.isAdd) ?? {
+        id: "add",
+        isAdd: true,
+      },
+      newStory,
+      ...previous.filter((story) => !story.isAdd),
+    ]);
     handleCloseModal();
   };
 

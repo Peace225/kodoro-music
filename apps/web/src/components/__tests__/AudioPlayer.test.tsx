@@ -1,5 +1,5 @@
 import { render, screen, fireEvent } from "@testing-library/react";
-import CatalogPage from "../page";
+import CatalogPage from "../../app/catalog/page";
 
 // Mock des composants dépendants pour isoler la page
 jest.mock("../../components/AISearchInput", () => ({
@@ -42,7 +42,7 @@ describe("CatalogPage Component", () => {
     render(<CatalogPage />);
 
     // Vérifie le titre principal
-    expect(screen.getByText(/Catalogue Musical/i)).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: /Catalogue Musical/i })).toBeInTheDocument();
     
     // Vérifie que les boutons de filtres sont présents
     expect(screen.getByRole("button", { name: "Tous" })).toBeInTheDocument();

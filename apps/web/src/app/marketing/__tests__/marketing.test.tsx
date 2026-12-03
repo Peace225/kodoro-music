@@ -6,7 +6,7 @@ describe("MarketingPage Component & Campaign Form", () => {
     render(<MarketingPage />);
 
     // Vérifie le titre principal
-    expect(screen.getByText(/Espace Marketing/i)).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: /Espace Marketing/i })).toBeInTheDocument();
 
     // Vérifie la présence des cartes de métriques clés
     expect(screen.getByText("Portée Totale")).toBeInTheDocument();

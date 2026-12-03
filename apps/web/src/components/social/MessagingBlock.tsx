@@ -231,9 +231,9 @@ export function MessagingBlock({ initialMessages = DEFAULT_MESSAGES }: { initial
                   {chat.time}
                   {chat.sender === "user" && (
                     <>
-                      {chat.status === "sent" && <Check className="w-3 h-3 text-zinc-500" title="Envoyé" />}
-                      {chat.status === "delivered" && <CheckCheck className="w-3 h-3 text-zinc-400" title="Livré" />}
-                      {chat.status === "read" && <CheckCheck className="w-3 h-3 text-violet-400" title="Lu" />}
+                      {chat.status === "sent" && <Check className="w-3 h-3 text-zinc-500" role="img" aria-label="Envoyé" />}
+                      {chat.status === "delivered" && <CheckCheck className="w-3 h-3 text-zinc-400" role="img" aria-label="Livré" />}
+                      {chat.status === "read" && <CheckCheck className="w-3 h-3 text-violet-400" role="img" aria-label="Lu" />}
                     </>
                   )}
                 </span>

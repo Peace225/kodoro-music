@@ -17,11 +17,11 @@ export default function CatalogPage() {
       const matchesSearch =
         track.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
         track.artist.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        track.genre.toLowerCase().includes(searchQuery.toLowerCase());
+        (track.genre ?? "").toLowerCase().includes(searchQuery.toLowerCase());
 
       const matchesGenre =
         selectedGenre === "Tous" ||
-        track.genre.toLowerCase() === selectedGenre.toLowerCase();
+        (track.genre ?? "").toLowerCase() === selectedGenre.toLowerCase();
 
       return matchesSearch && matchesGenre;
     });

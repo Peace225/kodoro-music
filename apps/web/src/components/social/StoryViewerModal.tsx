@@ -76,6 +76,8 @@ export function StoryViewerModal({ isOpen, onClose, stories, initialIndex = 0 }:
 
   const currentStory = stories[currentIndex];
 
+  if (!currentStory) return null;
+
   return (
     <div className="fixed inset-0 z-[100] flex justify-center items-center bg-black/95 backdrop-blur-md">
       {/* Conteneur principal de la Story (Format mobile centré sur Desktop) */}
