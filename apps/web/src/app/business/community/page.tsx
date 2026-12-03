@@ -30,11 +30,11 @@ export default function CommunityPage() {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const imageInputRef = useRef<HTMLInputElement>(null);
 
-  const [conversationMessages, setConversationMessages] = useState<Array<{ 
-    id: string; 
-    sender: "me" | "them"; 
-    text: string; 
-    time: string; 
+  const [conversationMessages, setConversationMessages] = useState<Array<{
+    id: string;
+    sender: "me" | "them";
+    text: string;
+    time: string;
     file?: string;
     image?: string;
   }>>([
@@ -87,7 +87,7 @@ export default function CommunityPage() {
   return (
     <div className="min-h-screen bg-zinc-950 text-zinc-100 flex justify-center pb-24">
       <div className="max-w-[1600px] w-full px-4 py-6 grid grid-cols-1 lg:grid-cols-12 gap-6">
-        
+
         {/* COLONNE GAUCHE (Profil, Notifications, Marketing, En Ligne, Paramètres) */}
         <aside className="lg:col-span-3 space-y-5">
           <ProfileCard />
@@ -268,7 +268,7 @@ export default function CommunityPage() {
             <>
               <StoriesBar />
               <CreatePostBlock />
-              
+
               {/* Rendu dynamique des posts à partir du fichier data/mockPosts.ts */}
               {MOCK_POSTS.map((post) => (
                 <FeedPost key={post.id} {...post} />
