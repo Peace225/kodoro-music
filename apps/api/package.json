@@ -1,0 +1,27 @@
+{
+  "name": "@kodoro/api",
+  "version": "0.1.0",
+  "private": true,
+  "type": "commonjs",
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "start": "node dist/main.js",
+    "check-types": "tsc -p tsconfig.json --noEmit",
+    "test": "pnpm run build && node --test test/*.test.cjs"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "dependencies": {
+    "@nestjs/common": "11",
+    "@nestjs/core": "11",
+    "@nestjs/platform-express": "11",
+    "helmet": "8.3.0",
+    "reflect-metadata": "0.2.2",
+    "rxjs": "7"
+  },
+  "devDependencies": {
+    "@types/node": "24",
+    "typescript": "5.9.2"
+  }
+}
