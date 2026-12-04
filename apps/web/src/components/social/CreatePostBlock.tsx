@@ -1,5 +1,6 @@
 "use client";
 
+import { SocialImage } from "@/components/shared/SocialImage";
 import { useState, useRef, ChangeEvent } from "react";
 import { Image as ImageIcon, Video, Music2, Send, X, FileAudio } from "lucide-react";
 
@@ -107,7 +108,7 @@ export function CreatePostBlock({ avatarText = "KM", onPostSubmit }: CreatePostB
           </button>
 
           {selectedMedia.type === "image" && (
-            <img
+            <SocialImage width={640} height={240}
               src={selectedMedia.previewUrl}
               alt="Aperçu photo"
               className="max-h-60 w-full object-cover rounded-lg"

@@ -1,10 +1,12 @@
+import { PrivacyConsent } from "@/features/privacy/components/PrivacyConsent";
 // apps/web/src/app/layout.tsx
 import type { Metadata } from "next";
+import { BRAND } from "@/config/brand";
 import { Inter } from "next/font/google";
 import "./globals.css";
 import { AudioProvider } from "../context/AudioContext";
 import { GlobalAudioPlayerBar } from "../components/GlobalAudioPlayerBar";
-import { Navbar } from "../components/Navbar";
+import { PlatformShell } from "@/components/layout/PlatformShell";
 
 // 1. Importation du ToastProvider
 import { ToastProvider } from "../components/social/ToastProvider"; 
@@ -12,7 +14,7 @@ import { ToastProvider } from "../components/social/ToastProvider";
 const inter = Inter({ subsets: ["latin"] });
 
 export const metadata: Metadata = {
-  title: "Ködörö Music — Nos rythmes. Nos talents. Notre avenir.",
+  title: `${BRAND.displayName} — ${BRAND.slogan}`,
   description:
     "Découvrez et diffusez vos morceaux, gérez vos événements et profitez d'une expérience musicale immersive.",
 };
@@ -33,13 +35,11 @@ export default function RootLayout({
         <ToastProvider>
           <AudioProvider>
             {/* Conteneur global centré et élargi à 1400px pour la Navbar et le contenu principal */}
-            <div className="w-full max-w-[1600px] mx-auto flex-1 flex flex-col px-3 sm:px-6">
-              <Navbar />
-              <main className="flex-1 flex flex-col w-full">{children}</main>
-            </div>
+            <PlatformShell>{children}</PlatformShell>
 
             {/* Barre de lecture fixe en bas */}
             <GlobalAudioPlayerBar />
+            <PrivacyConsent />
           </AudioProvider>
         </ToastProvider>
       </body>

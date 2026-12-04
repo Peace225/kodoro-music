@@ -1,6 +1,7 @@
 "use client";
 
-import { useState, useRef, ChangeEvent } from "react";
+import { SocialImage } from "@/components/shared/SocialImage";
+import { useState, useRef, useEffect, ChangeEvent } from "react";
 import {
   Plus,
   X,
@@ -93,6 +94,18 @@ export function StoriesBar({ initialStories = DEFAULT_STORIES }: { initialStorie
 
   const fileInputRef = useRef<HTMLInputElement>(null);
 
+  const objectUrls = useRef(new Set<string>());
+
+  useEffect(() => {
+    const urls = objectUrls.current;
+
+    return () => {
+      urls.forEach(url => URL.revokeObjectURL(url));
+      urls.clear();
+    };
+  }, []);
+
+
   // --- CRÉATION DE STORY ---
   const handleOpenPicker = (type: "image" | "video" | "audio") => {
     setSelectedMediaType(type);
@@ -106,14 +119,25 @@ export function StoriesBar({ initialStories = DEFAULT_STORIES }: { initialStorie
     const file = e.target.files?.[0];
     if (file) {
       setSelectedFile(file);
-      setPreviewUrl(URL.createObjectURL(file));
+      if (previewUrl) {
+        URL.revokeObjectURL(previewUrl);
+        objectUrls.current.delete(previewUrl);
+      }
+
+      const url = URL.createObjectURL(file);
+
+      objectUrls.current.add(url);
+      setPreviewUrl(url);
       setIsModalOpen(true);
     }
     e.target.value = "";
   };
 
   const handleCloseModal = () => {
-    if (previewUrl) URL.revokeObjectURL(previewUrl);
+    if (previewUrl) {
+      URL.revokeObjectURL(previewUrl);
+      objectUrls.current.delete(previewUrl);
+    }
     setIsModalOpen(false);
     setStoryTitle("");
     setSelectedFile(null);
@@ -122,17 +146,14 @@ export function StoriesBar({ initialStories = DEFAULT_STORIES }: { initialStorie
 
   const handlePublishStory = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!previewUrl) return;
+    if (!previewUrl || selectedMediaType !== "image") return;
 
     const newStory: StoryItem = {
       id: `story-${Date.now()}`,
       artist: "Moi",
-      title: storyTitle.trim() || (selectedMediaType === "audio" ? "Extrait Audio" : "Nouvelle démo"),
+      title: storyTitle.trim() || "Nouvelle démo",
       mediaType: selectedMediaType,
-      cover:
-        selectedMediaType === "audio"
-          ? "https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?w=300"
-          : previewUrl,
+      cover: previewUrl,
       avatar: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150",
     };
 
@@ -144,7 +165,10 @@ export function StoriesBar({ initialStories = DEFAULT_STORIES }: { initialStorie
       newStory,
       ...previous.filter((story) => !story.isAdd),
     ]);
-    handleCloseModal();
+    setIsModalOpen(false);
+    setStoryTitle("");
+    setSelectedFile(null);
+    setPreviewUrl(null);
   };
 
   // --- VISIONNAGE DE STORY ---
@@ -251,7 +275,7 @@ export function StoriesBar({ initialStories = DEFAULT_STORIES }: { initialStorie
                   onClick={() => handleViewStory(story.id)}
                   className="w-28 h-40 shrink-0 rounded-2xl relative overflow-hidden group/item cursor-pointer border border-zinc-800 hover:border-violet-500 transition shadow-lg bg-zinc-950"
                 >
-                  <img
+                  <SocialImage width={112} height={160}
                     src={story.cover}
                     alt={story.title}
                     className="w-full h-full object-cover transition-all duration-500 ease-out group-hover/item:scale-110 group-hover/item:rotate-3"
@@ -267,7 +291,7 @@ export function StoriesBar({ initialStories = DEFAULT_STORIES }: { initialStorie
                     )}
                   </div>
 
-                  <img
+                  <SocialImage width={28} height={28}
                     src={story.avatar}
                     alt={story.artist}
                     className="w-7 h-7 rounded-full border-2 border-violet-500 absolute top-2 left-2 object-cover"
@@ -310,7 +334,7 @@ export function StoriesBar({ initialStories = DEFAULT_STORIES }: { initialStorie
             {previewUrl && (
               <div className="relative w-full h-52 rounded-xl overflow-hidden border border-zinc-800 bg-zinc-950 flex items-center justify-center">
                 {selectedMediaType === "image" && (
-                  <img src={previewUrl} alt="Aperçu photo" className="w-full h-full object-cover" />
+                  <SocialImage width={640} height={208} src={previewUrl} alt="Aperçu photo" className="w-full h-full object-cover" />
                 )}
 
                 {selectedMediaType === "video" && (
@@ -332,8 +356,15 @@ export function StoriesBar({ initialStories = DEFAULT_STORIES }: { initialStorie
             )}
 
             <form onSubmit={handlePublishStory} className="space-y-3">
+              {selectedMediaType !== "image" && (
+                <p className="text-xs text-orange-300">
+                  Aperçu local disponible. La publication
+                  audio et vidéo sera activée avec le
+                  service de stockage média.
+                </p>
+              )}
               <div>
-                <label className="block text-xs text-zinc-400 mb-1">Titre de l'extrait / teaser</label>
+                <label className="block text-xs text-zinc-400 mb-1">Titre de l&apos;extrait / teaser</label>
                 <input
                   type="text"
                   value={storyTitle}
@@ -358,7 +389,8 @@ export function StoriesBar({ initialStories = DEFAULT_STORIES }: { initialStorie
                 </button>
                 <button
                   type="submit"
-                  className="px-4 py-2 rounded-xl bg-violet-600 hover:bg-violet-500 text-white text-xs font-bold transition shadow-lg shadow-violet-600/20"
+                  disabled={!previewUrl || selectedMediaType !== "image"}
+                  className="disabled:opacity-40 disabled:cursor-not-allowed px-4 py-2 rounded-xl bg-violet-600 hover:bg-violet-500 text-white text-xs font-bold transition shadow-lg shadow-violet-600/20"
                 >
                   Partager
                 </button>

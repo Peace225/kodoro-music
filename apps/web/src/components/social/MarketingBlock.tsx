@@ -27,18 +27,18 @@ export function MarketingBlock() {
             <span>Marketing & Boost</span>
           </div>
           <span className="text-[10px] text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 px-2 py-0.5 rounded-full font-medium">
-            Actif
+            Démonstration
           </span>
         </div>
         <p className="text-xs text-zinc-400 mb-3">
-          Optimisez la portée de votre prochain EP grâce aux campagnes ciblées Kodoro AI.
+          Simulez une campagne promotionnelle pour votre prochain EP.
         </p>
         <button
           type="button"
           onClick={() => setIsModalOpen(true)}
           className="w-full py-2 px-3 rounded-xl bg-violet-600 hover:bg-violet-500 text-white text-xs font-semibold transition flex items-center justify-center gap-2 shadow-lg shadow-violet-600/25 cursor-pointer"
         >
-          <DollarSign className="w-3.5 h-3.5" /> Lancer un Boost EP
+          <DollarSign className="w-3.5 h-3.5" /> Simuler un Boost EP
         </button>
       </div>
 
@@ -62,8 +62,8 @@ export function MarketingBlock() {
             {isLaunched ? (
               <div className="py-8 text-center space-y-2 animate-in zoom-in-95">
                 <CheckCircle2 className="w-12 h-12 text-emerald-400 mx-auto animate-bounce" />
-                <h4 className="text-sm font-bold text-white">Campagne lancée pour Bangui !</h4>
-                <p className="text-[11px] text-zinc-400">Votre boost est en cours de diffusion ciblée.</p>
+                <h4 className="text-sm font-bold text-white">Simulation de campagne terminée</h4>
+                <p className="text-[11px] text-zinc-400">Aucune diffusion réelle ni dépense engagée.</p>
               </div>
             ) : (
               <form onSubmit={handleLaunch} className="space-y-4">
@@ -95,7 +95,7 @@ export function MarketingBlock() {
                     className="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-xs text-white outline-none focus:border-violet-500 transition cursor-pointer"
                   >
                     <option value="Bangui (République Centrafricaine)">Bangui (République Centrafricaine)</option>
-                    <option value="Abidjan & Région">Abidjan & Région (Côte d'Ivoire)</option>
+                    <option value="Abidjan & Région">Abidjan & Région (Côte d&apos;Ivoire)</option>
                     <option value="Afrique Centrale">Afrique Centrale (CEMAC)</option>
                   </select>
                 </div>
@@ -112,7 +112,7 @@ export function MarketingBlock() {
                     type="submit"
                     className="px-4 py-2 rounded-xl bg-violet-600 hover:bg-violet-500 text-white text-xs font-bold transition shadow-lg shadow-violet-600/20 cursor-pointer flex items-center gap-1.5"
                   >
-                    Confirmer le boost
+                    Simuler la campagne
                   </button>
                 </div>
               </form>

@@ -14,28 +14,26 @@
     "test:coverage": "jest --coverage --runInBand"
   },
   "dependencies": {
-    "@ai-sdk/openai": "^1.0.0",
-    "@ai-sdk/react": "^1.0.0",
     "@kodoro/types": "workspace:*",
     "@kodoro/ui": "workspace:*",
     "@kodoro/validation": "workspace:*",
     "@supabase/supabase-js": "^2.39.0",
     "@tanstack/react-query": "^5.0.0",
-    "ai": "^4.0.0",
     "bcryptjs": "^2.4.3",
     "canvas-confetti": "^1.9.3",
     "clsx": "^2.1.0",
+    "flag-icons": "^7.6.0",
     "formidable": "^3.5.1",
     "framer-motion": "12",
     "ioredis": "^5.4.0",
     "jsonwebtoken": "^9.0.2",
     "lucide-react": "^0.468.0",
-    "next": "16.2.0",
+    "next": "16.4.5",
     "react": "19.2.7",
     "react-dom": "19.2.7",
     "swiper": "^14.1.0",
     "tailwind-merge": "^2.2.0",
-    "zod": "^3.22.0"
+    "zod": "^4.6.6"
   },
   "devDependencies": {
     "@kodoro/database": "workspace:^",

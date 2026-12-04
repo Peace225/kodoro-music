@@ -1,5 +1,6 @@
 "use client"; // Ajout obligatoire pour Next.js App Router
 
+import { SocialImage } from "@/components/shared/SocialImage";
 import React from 'react';
 import { Swiper, SwiperSlide } from 'swiper/react';
 import { Autoplay } from 'swiper/modules';
@@ -59,7 +60,7 @@ export const StoryCarousel: React.FC<StoryCarouselProps> = ({ stories, onSelectS
                 }`}
               >
                 <div className="bg-white p-[2px] rounded-full">
-                  <img
+                  <SocialImage width={64} height={64}
                     src={story.avatarUrl}
                     alt={story.author}
                     className="w-14 h-14 md:w-16 md:h-16 rounded-full object-cover group-hover:scale-105 transition-transform"

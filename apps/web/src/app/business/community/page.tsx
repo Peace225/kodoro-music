@@ -1,5 +1,6 @@
 "use client";
 
+import { SocialImage } from "@/components/shared/SocialImage";
 import { useState, useRef } from "react";
 import { ProfileCard } from "@/components/social/ProfileCard";
 import { NotificationsBlock } from "@/components/social/NotificationsBlock";
@@ -16,7 +17,7 @@ import { ArrowLeft, Send, Image as ImageIcon, Smile, Paperclip, Phone, Video, Mo
 
 
 // 👇 1. Ajoute l'import de ton lecteur audio
-import { StickyAudioPlayer } from "@/components/StickyAudioPlayer";
+
 
 
 
@@ -88,6 +89,16 @@ export default function CommunityPage() {
     <div className="min-h-screen bg-zinc-950 text-zinc-100 flex justify-center pb-24">
       <div className="max-w-[1600px] w-full px-4 py-6 grid grid-cols-1 lg:grid-cols-12 gap-6">
 
+        <aside className="rounded-xl border border-orange-400/20 bg-orange-500/5 p-4 text-xs text-zinc-300 lg:col-span-12">
+          <strong className="text-orange-400">
+            Communauté de démonstration
+          </strong>
+          <p className="mt-2">
+            Les profils, publications et conversations
+            sont simulés. Aucun message réel ne sera envoyé.
+          </p>
+        </aside>
+
         {/* COLONNE GAUCHE (Profil, Notifications, Marketing, En Ligne, Paramètres) */}
         <aside className="lg:col-span-3 space-y-5">
           <ProfileCard />
@@ -114,7 +125,7 @@ export default function CommunityPage() {
                   </button>
                   <div className="flex items-center gap-2.5">
                     <div className="relative">
-                      <img src={activeChatUser.avatar} alt={activeChatUser.name} className="w-10 h-10 rounded-xl object-cover" />
+                      <SocialImage width={40} height={40} src={activeChatUser.avatar} alt={activeChatUser.name} className="w-10 h-10 rounded-xl object-cover" />
                       <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 border-2 border-zinc-900 absolute -bottom-0.5 -right-0.5" />
                     </div>
                     <div>
@@ -151,7 +162,7 @@ export default function CommunityPage() {
                       }`}
                     >
                       {msg.image && (
-                        <img src={msg.image} alt="Image envoyée" className="rounded-xl max-h-52 w-full object-cover border border-white/10" />
+                        <SocialImage width={480} height={208} src={msg.image} alt="Image envoyée" className="rounded-xl max-h-52 w-full object-cover border border-white/10" />
                       )}
                       {msg.file && (
                         <div className="bg-black/20 px-2.5 py-1.5 rounded-lg text-[11px] font-mono flex items-center gap-1.5 border border-white/10">
@@ -202,7 +213,7 @@ export default function CommunityPage() {
               {attachedImage && (
                 <div className="px-4 py-2 bg-zinc-900/95 border-t border-zinc-800/80 flex items-center justify-between text-xs text-zinc-300">
                   <div className="flex items-center gap-3">
-                    <img src={attachedImage} alt="Aperçu" className="w-10 h-10 rounded-lg object-cover border border-zinc-700" />
+                    <SocialImage width={40} height={40} src={attachedImage} alt="Aperçu" className="w-10 h-10 rounded-lg object-cover border border-zinc-700" />
                     <span className="text-zinc-400 italic">Image prête à être envoyée</span>
                   </div>
                   <button
@@ -284,7 +295,7 @@ export default function CommunityPage() {
         </aside>
 
       </div>
-      <StickyAudioPlayer />
+
     </div>
   );
 }

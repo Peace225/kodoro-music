@@ -1,12 +1,6 @@
-import { PolePage } from "@/components/shared/PolePage";
-import { POLES } from "@/features/poles";
+import type { Metadata } from "next";
+import { LivePremiumPage } from "@/features/music-live/components/LivePremiumPage";
 
-export default function Page() {
-  const pole = POLES.find((item) => item.id === "live");
+export const metadata: Metadata = { title: "Music Live | Ködörö Music" };
 
-  if (!pole) {
-    throw new Error("Pole introuvable");
-  }
-
-  return <PolePage pole={pole} />;
-}
+export default function Page() { return <LivePremiumPage />; }

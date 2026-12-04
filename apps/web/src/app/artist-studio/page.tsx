@@ -1,12 +1,15 @@
-import { PolePage } from "@/components/shared/PolePage";
-import { POLES } from "@/features/poles";
+import type { Metadata } from "next";
+
+import {
+  ArtistStudioPage,
+} from "@/features/artist-studio/components/ArtistStudioPage";
+
+export const metadata: Metadata = {
+  title: "Artist Studio Pro | Ködörö Music",
+  description:
+    "Découvrez les futurs outils professionnels de distribution musicale, de marketing, de gestion de carrière et de rémunération des artistes.",
+};
 
 export default function Page() {
-  const pole = POLES.find((item) => item.id === "artist-studio");
-
-  if (!pole) {
-    throw new Error("Pole introuvable");
-  }
-
-  return <PolePage pole={pole} />;
+  return <ArtistStudioPage />;
 }

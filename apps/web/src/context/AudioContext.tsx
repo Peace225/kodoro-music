@@ -1,24 +1,38 @@
 "use client";
 
-import React, { createContext, useContext } from "react";
-import { useAudioPlayer, Track } from "@/hooks/useAudioPlayer";
+import {
+  createContext,
+  useContext,
+  type ReactNode,
+} from "react";
 
-interface AudioContextType {
-  isPlaying: boolean;
-  currentTrack: Track | null;
-  currentTime: number;
-  duration: number;
-  volume: number;
-  playTrack: (track: Track) => void;
-  togglePlay: () => void;
-  seek: (time: number) => void;
-  changeVolume: (volume: number) => void;
-}
+import { useAudioPlayer } from "@/hooks/useAudioPlayer";
+import { useMediaSession } from "@/hooks/useMediaSession";
+import { INITIAL_TRACKS } from "@/data/catalogData";
+import { useListeningHistory } from "@/features/library/services/useListeningHistory";
 
-const AudioContext = createContext<AudioContextType | undefined>(undefined);
+type AudioContextType =
+  ReturnType<typeof useAudioPlayer>;
 
-export function AudioProvider({ children }: { children: React.ReactNode }) {
-  const audioPlayer = useAudioPlayer();
+const AudioContext =
+  createContext<AudioContextType | undefined>(
+    undefined
+  );
+
+export function AudioProvider({
+  children,
+}: {
+  children: ReactNode;
+}) {
+  const audioPlayer = useAudioPlayer(INITIAL_TRACKS);
+
+  useMediaSession(audioPlayer);
+
+  useListeningHistory(
+    audioPlayer.currentTrack,
+    audioPlayer.currentTime,
+    audioPlayer.isPlaying
+  );
 
   return (
     <AudioContext.Provider value={audioPlayer}>
@@ -29,8 +43,12 @@ export function AudioProvider({ children }: { children: React.ReactNode }) {
 
 export function useAudio() {
   const context = useContext(AudioContext);
+
   if (!context) {
-    throw new Error("useAudio must be used within an AudioProvider");
+    throw new Error(
+      "useAudio must be used within an AudioProvider"
+    );
   }
+
   return context;
 }

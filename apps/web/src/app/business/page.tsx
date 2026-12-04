@@ -1,12 +1,6 @@
-import { PolePage } from "@/components/shared/PolePage";
-import { POLES } from "@/features/poles";
+import type { Metadata } from "next";
+import { BusinessPremiumPage } from "@/features/music-business/components/BusinessPremiumPage";
 
-export default function Page() {
-  const pole = POLES.find((item) => item.id === "business");
+export const metadata: Metadata = { title: "Music Business | Ködörö Music" };
 
-  if (!pole) {
-    throw new Error("Pole introuvable");
-  }
-
-  return <PolePage pole={pole} />;
-}
+export default function Page() { return <BusinessPremiumPage />; }

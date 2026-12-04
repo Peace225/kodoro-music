@@ -1,5 +1,6 @@
 "use client";
 
+import { SocialImage } from "@/components/shared/SocialImage";
 import { useState } from "react";
 import { Radio, MessageSquare, Search } from "lucide-react";
 
@@ -12,7 +13,7 @@ export interface UserOnline {
 
 const DEFAULT_USERS: UserOnline[] = [
   { id: "1", name: "Aline Joker", status: "En studio", avatar: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150" },
-  { id: "2", name: "David Milar", status: "Écoute Kodoro Anthem", avatar: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150" },
+  { id: "2", name: "David Milar", status: "Écoute Ködörö Anthem", avatar: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150" },
   { id: "3", name: "Samira Mahi", status: "En live Mix", avatar: "https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=150" },
   { id: "4", name: "Koffi Beats", status: "Composition", avatar: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=150" },
 ];
@@ -61,7 +62,7 @@ export function OnlineUsersBlock({ users = DEFAULT_USERS, onSelectUser }: Online
             >
               <div className="flex items-center gap-3 min-w-0">
                 <div className="relative shrink-0">
-                  <img src={user.avatar} alt={user.name} className="w-9 h-9 rounded-xl object-cover" />
+                  <SocialImage width={36} height={36} src={user.avatar} alt={user.name} className="w-9 h-9 rounded-xl object-cover" />
                   <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 border-2 border-zinc-900 absolute -bottom-0.5 -right-0.5" />
                 </div>
                 <div className="min-w-0">

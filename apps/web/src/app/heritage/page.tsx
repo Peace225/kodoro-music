@@ -1,12 +1,6 @@
-import { PolePage } from "@/components/shared/PolePage";
-import { POLES } from "@/features/poles";
+import type { Metadata } from "next";
+import { HeritagePremiumPage } from "@/features/music-heritage/components/HeritagePremiumPage";
 
-export default function Page() {
-  const pole = POLES.find((item) => item.id === "heritage");
+export const metadata: Metadata = { title: "Music Heritage | Ködörö Music" };
 
-  if (!pole) {
-    throw new Error("Pole introuvable");
-  }
-
-  return <PolePage pole={pole} />;
-}
+export default function Page() { return <HeritagePremiumPage />; }

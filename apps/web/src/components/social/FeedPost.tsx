@@ -1,5 +1,6 @@
 "use client";
 
+import { SocialImage } from "@/components/shared/SocialImage";
 import { useState, useRef, useEffect } from "react";
 import { 
   Heart, MessageSquare, Share2, MoreHorizontal, Play, 
@@ -60,7 +61,7 @@ const DEFAULT_COMMENTS: PostComment[] = [
 ];
 
 export function FeedPost({
-  id, authorName, authorAvatar, genre, timeAgo, content,
+  authorName, authorAvatar, genre, timeAgo, content,
   studioName, beatmakerName, coverImage, audioTrack,
   initialLikes = 0, sharesCount = 0, initialCommentsList = DEFAULT_COMMENTS
 }: FeedPostProps) {
@@ -130,7 +131,7 @@ export function FeedPost({
     if (network === 'whatsapp') shareUrl = `https://api.whatsapp.com/send?text=${text}%20${url}`;
     
     if (shareUrl) {
-      window.open(shareUrl, '_blank', 'width=600,height=400');
+      window.open(shareUrl, '_blank', 'noopener,noreferrer,width=600,height=400');
       setLocalSharesCount((prev) => prev + 1);
       setShowShareMenu(false);
     }
@@ -169,7 +170,7 @@ export function FeedPost({
       {/* HEADER */}
       <div className="flex items-center justify-between">
         <div className="flex items-start gap-3">
-          <img src={authorAvatar} alt={authorName} className="w-10 h-10 rounded-xl object-cover ring-2 ring-violet-500/30 shrink-0" />
+          <SocialImage width={40} height={40} src={authorAvatar} alt={authorName} className="w-10 h-10 rounded-xl object-cover ring-2 ring-violet-500/30 shrink-0" />
           <div className="space-y-0.5">
             <div className="flex items-center gap-1.5 flex-wrap">
               <h4 className="font-bold text-sm text-zinc-100">{authorName}</h4>
@@ -207,7 +208,7 @@ export function FeedPost({
       {/* MEDIA */}
       {coverImage && (
         <div className="relative rounded-2xl overflow-hidden border border-zinc-800/80 group">
-          <img src={coverImage} alt="Post Attachment" className="w-full h-72 object-cover transition duration-500" />
+          <SocialImage width={720} height={288} src={coverImage} alt="Post Attachment" className="w-full h-72 object-cover transition duration-500" />
           <div className="absolute inset-0 bg-gradient-to-t from-zinc-950 via-zinc-950/40 to-transparent" />
           {audioTrack && (
             <div className="absolute bottom-4 left-4 right-4 bg-zinc-900/90 backdrop-blur-md p-4 rounded-xl border border-zinc-800 flex items-center justify-between gap-4">
@@ -326,7 +327,7 @@ export function FeedPost({
           <div className="space-y-3 mb-4 max-h-[300px] overflow-y-auto pr-1">
             {commentsList.map((comment) => (
               <div key={comment.id} className="flex gap-2.5 items-start">
-                <img src={comment.authorAvatar} alt={comment.authorName} className="w-8 h-8 rounded-full border border-zinc-800 shrink-0 object-cover mt-0.5" />
+                <SocialImage width={32} height={32} src={comment.authorAvatar} alt={comment.authorName} className="w-8 h-8 rounded-full border border-zinc-800 shrink-0 object-cover mt-0.5" />
                 <div className="flex-1">
                   <div className="bg-zinc-800/40 border border-zinc-700/30 rounded-2xl rounded-tl-sm px-3.5 py-2 inline-block">
                     <div className="flex items-center gap-2 mb-0.5">

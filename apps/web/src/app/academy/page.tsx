@@ -1,12 +1,6 @@
-import { PolePage } from "@/components/shared/PolePage";
-import { POLES } from "@/features/poles";
+import type { Metadata } from "next";
+import { AcademyPremiumPage } from "@/features/music-academy/components/AcademyPremiumPage";
 
-export default function Page() {
-  const pole = POLES.find((item) => item.id === "academy");
+export const metadata: Metadata = { title: "Music Academy | Ködörö Music" };
 
-  if (!pole) {
-    throw new Error("Pole introuvable");
-  }
-
-  return <PolePage pole={pole} />;
-}
+export default function Page() { return <AcademyPremiumPage />; }
