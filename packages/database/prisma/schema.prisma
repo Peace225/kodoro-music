@@ -1,0 +1,232 @@
+generator client {
+  provider     = "prisma-client"
+  output       = "../src/generated/prisma"
+  moduleFormat = "cjs"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ==========================================
+// ENUMS
+// ==========================================
+
+enum Role {
+  FAN
+  ARTIST
+  PRODUCER
+  MANAGER
+  MODERATOR
+  FINANCE_MANAGER
+  ADMIN
+  SUPER_ADMIN
+}
+
+enum UserStatus {
+  ACTIVE
+  SUSPENDED
+  DISABLED
+}
+
+enum ArtistStatus {
+  PENDING
+  VERIFIED
+  REJECTED
+  SUSPENDED
+}
+
+enum ArtistMemberRole {
+  OWNER
+  MANAGER
+  EDITOR
+}
+
+enum PublicationStatus {
+  DRAFT
+  PENDING_REVIEW
+  APPROVED
+  PUBLISHED
+  REJECTED
+  BLOCKED
+  ARCHIVED
+}
+
+enum ArtistCreditRole {
+  PRIMARY
+  FEATURED
+  PERFORMER
+  PRODUCER
+}
+
+// ==========================================
+// IDENTITY
+// ==========================================
+
+model User {
+  id          String     @id @default(uuid()) @db.Uuid
+  email       String     @unique @db.VarChar(320)
+  username    String     @unique @db.VarChar(50)
+  displayName String?    @db.VarChar(120)
+  countryCode String?    @db.Char(2)
+  status      UserStatus @default(ACTIVE)
+
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @db.Timestamptz(3)
+
+  roles         UserRole[]
+  artistMembers ArtistMember[]
+  favorites     Favorite[]
+
+  @@map("users")
+}
+
+model UserRole {
+  userId    String   @db.Uuid
+  role      Role
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([userId, role])
+  @@index([role])
+  @@map("user_roles")
+}
+
+// ==========================================
+// ARTISTS
+// ==========================================
+
+model Artist {
+  id          String       @id @default(uuid()) @db.Uuid
+  slug        String       @unique @db.VarChar(160)
+  stageName   String       @db.VarChar(160)
+  biography   String?
+  countryCode String?      @db.Char(2)
+  status      ArtistStatus @default(PENDING)
+
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @db.Timestamptz(3)
+
+  members    ArtistMember[]
+  recordings RecordingArtist[]
+
+  @@index([stageName])
+  @@index([countryCode])
+  @@map("artists")
+}
+
+model ArtistMember {
+  artistId String           @db.Uuid
+  userId   String           @db.Uuid
+  role     ArtistMemberRole
+
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+
+  artist Artist @relation(fields: [artistId], references: [id], onDelete: Cascade)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([artistId, userId])
+  @@index([userId])
+  @@map("artist_members")
+}
+
+// ==========================================
+// MUSICAL WORKS
+// ==========================================
+
+model MusicalWork {
+  id           String  @id @default(uuid()) @db.Uuid
+  title        String  @db.VarChar(250)
+  languageCode String? @db.VarChar(12)
+  iswc         String? @unique @db.VarChar(20)
+  description  String?
+
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @db.Timestamptz(3)
+
+  recordings Recording[]
+
+  @@index([title])
+  @@map("musical_works")
+}
+
+// ==========================================
+// MUSICAL RECORDINGS
+// ==========================================
+
+model Recording {
+  id              String            @id @default(uuid()) @db.Uuid
+  workId          String            @db.Uuid
+  genreId         String?           @db.Uuid
+  title           String            @db.VarChar(250)
+  isrc            String?           @unique @db.VarChar(12)
+  durationSeconds Int?
+  status          PublicationStatus @default(DRAFT)
+
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @db.Timestamptz(3)
+
+  work MusicalWork @relation(fields: [workId], references: [id], onDelete: Restrict)
+
+  genre Genre? @relation(fields: [genreId], references: [id], onDelete: SetNull)
+
+  artists   RecordingArtist[]
+  favorites Favorite[]
+
+  @@index([workId])
+  @@index([genreId])
+  @@index([status, createdAt])
+  @@index([title])
+  @@map("recordings")
+}
+
+model RecordingArtist {
+  recordingId String           @db.Uuid
+  artistId    String           @db.Uuid
+  role        ArtistCreditRole
+  position    Int              @default(0)
+
+  recording Recording @relation(fields: [recordingId], references: [id], onDelete: Cascade)
+
+  artist Artist @relation(fields: [artistId], references: [id], onDelete: Restrict)
+
+  @@id([recordingId, artistId, role])
+  @@index([artistId])
+  @@map("recording_artists")
+}
+
+// ==========================================
+// GENRES
+// ==========================================
+
+model Genre {
+  id        String   @id @default(uuid()) @db.Uuid
+  slug      String   @unique @db.VarChar(120)
+  name      String   @unique @db.VarChar(160)
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+
+  recordings Recording[]
+
+  @@map("genres")
+}
+
+// ==========================================
+// LIBRARY
+// ==========================================
+
+model Favorite {
+  userId      String   @db.Uuid
+  recordingId String   @db.Uuid
+  createdAt   DateTime @default(now()) @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  recording Recording @relation(fields: [recordingId], references: [id], onDelete: Cascade)
+
+  @@id([userId, recordingId])
+  @@index([recordingId])
+  @@index([userId, createdAt])
+  @@map("favorites")
+}
