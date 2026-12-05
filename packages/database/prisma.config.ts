@@ -10,7 +10,8 @@ if (
   target.port !== "5434" ||
   target.pathname !== "/kodoro_music_dev" ||
   target.username !== "kodoro_dev" ||
-  target.searchParams.get("schema") !== "public"
+  target.search !== "?schema=public" ||
+  target.hash !== ""
 ) {
   throw new Error(
     "Migration refused: unexpected database target"
