@@ -15,8 +15,14 @@ describe("MarketingPage - Intégration de la suppression de campagne", () => {
     
     // Si le bouton de suppression n'existe pas encore dans votre code, 
     // voici comment il réagirait une fois implémenté :
-    if (deleteButtons.length > 0) {
-      fireEvent.click(deleteButtons[0]);
+    const deleteButton = deleteButtons[0];
+
+    if (!deleteButton) {
+      throw new Error("Bouton de suppression introuvable");
+    }
+
+    {
+      fireEvent.click(deleteButton);
 
       // Vérifie que la campagne a bien disparu de l'écran
       expect(screen.queryByText("Boost Sortie Afro-Fusion")).not.toBeInTheDocument();

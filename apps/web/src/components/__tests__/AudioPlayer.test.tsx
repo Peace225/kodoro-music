@@ -1,5 +1,7 @@
+import { waitFor } from "@testing-library/react";
+import { AudioProvider } from "@/context/AudioContext";
 import { render, screen, fireEvent } from "@testing-library/react";
-import CatalogPage from "../page";
+import CatalogPage from "../../app/catalog/page";
 
 // Mock des composants dépendants pour isoler la page
 jest.mock("../../components/AISearchInput", () => ({
@@ -14,7 +16,7 @@ jest.mock("../../components/AISearchInput", () => ({
 }));
 
 jest.mock("../../components/TrackCard", () => ({
-  TrackCard: ({ track }: { track: any }) => (
+  TrackCard: ({ track }: { track: { title: string; genre?: string } }) => (
     <div data-testid="track-card">{track.title} - {track.genre}</div>
   ),
 }));
@@ -31,61 +33,176 @@ jest.mock("../../hooks/useAudioPlayer", () => ({
 // Mock des données pour contrôler l'état initial des tests
 jest.mock("../../data/catalogData", () => ({
   INITIAL_TRACKS: [
-    { id: "1", title: "Kodoro Anthem", artist: "Kodoro All-Stars", genre: "Afro-fusion" },
-    { id: "2", title: "Bangui la Coquette", artist: "Oubangui Vibe", genre: "Rumba RCA" },
+    { id: "1", title: "Ködörö Anthem", artist: "Ködörö All-Stars", genre: "Afro-fusion" },
+    { id: "2", title: "Bangui la Coquette", artist: "Oubangui Vibe", genre: "Rumba centrafricaine" },
   ],
-  CATALOG_GENRES: ["Tous", "Afro-fusion", "Rumba RCA"],
+  CATALOG_GENRES: ["Tous", "Afro-fusion", "Rumba centrafricaine"],
 }));
 
+
 describe("CatalogPage Component", () => {
-  it("affiche correctement l'en-tête, les genres et la liste complète des morceaux", () => {
-    render(<CatalogPage />);
-
-    // Vérifie le titre principal
-    expect(screen.getByText(/Catalogue Musical/i)).toBeInTheDocument();
-    
-    // Vérifie que les boutons de filtres sont présents
-    expect(screen.getByRole("button", { name: "Tous" })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Afro-fusion" })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Rumba RCA" })).toBeInTheDocument();
-
-    // Vérifie que tous les morceaux initiaux s'affichent
-    const tracks = screen.getAllByTestId("track-card");
-    expect(tracks).toHaveLength(2);
-    expect(screen.getByText("Kodoro Anthem - Afro-fusion")).toBeInTheDocument();
-    expect(screen.getByText("Bangui la Coquette - Rumba RCA")).toBeInTheDocument();
+  beforeEach(() => {
+    window.localStorage.clear();
   });
 
-  it("filtre les morceaux par genre sélectionné", () => {
-    render(<CatalogPage />);
+  it("affiche le catalogue premium et ses deux titres", () => {
+    render(<CatalogPage />, { wrapper: AudioProvider });
 
-    // Clique sur le filtre "Afro-fusion"
-    const afroButton = screen.getByRole("button", { name: "Afro-fusion" });
-    fireEvent.click(afroButton);
+    expect(
+      screen.getByRole("heading", {
+        name: /Votre univers musical/i,
+        level: 1,
+      })
+    ).toBeInTheDocument();
 
-    // Vérifie qu'un seul morceau s'affiche
-    const tracks = screen.getAllByTestId("track-card");
-    expect(tracks).toHaveLength(1);
-    expect(screen.getByText("Kodoro Anthem - Afro-fusion")).toBeInTheDocument();
-    expect(screen.queryByText("Bangui la Coquette - Rumba RCA")).not.toBeInTheDocument();
+    expect(
+      screen.getByRole("button", {
+        name: "Tous les titres",
+      })
+    ).toBeInTheDocument();
+
+    expect(
+      screen.getByRole("button", {
+        name: /^Afro-fusion/,
+      })
+    ).toBeInTheDocument();
+
+    expect(
+      screen.getByRole("button", {
+        name: /^Rumba centrafricaine/,
+      })
+    ).toBeInTheDocument();
+
+    expect(
+      screen.getByRole("link", {
+        name: "Ködörö Anthem",
+      })
+    ).toBeInTheDocument();
+
+    expect(
+      screen.getByRole("link", {
+        name: "Bangui la Coquette",
+      })
+    ).toBeInTheDocument();
+
+    expect(
+      screen.getAllByRole("article")
+    ).toHaveLength(2);
   });
 
-  it("affiche un état vide si aucun morceau ne correspond à la recherche", () => {
-    render(<CatalogPage />);
+  it("filtre les titres par genre musical", async () => {
+    render(<CatalogPage />, { wrapper: AudioProvider });
 
-    // Saisit un texte de recherche inexistant
-    const searchInput = screen.getByTestId("ai-search-input");
-    fireEvent.change(searchInput, { target: { value: "MorceauInexistantXYZ" } });
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: /^Afro-fusion/,
+      })
+    );
 
-    // Vérifie le message d'état vide
-    expect(screen.getByText(/Aucun morceau ne correspond à vos critères./i)).toBeInTheDocument();
-    expect(screen.queryByTestId("track-card")).not.toBeInTheDocument();
+    await waitFor(() => {
+      expect(
+        screen.getByRole("link", {
+          name: "Ködörö Anthem",
+        })
+      ).toBeInTheDocument();
 
-    // Teste le bouton de réinitialisation
-    const resetButton = screen.getByRole("button", { name: /Réinitialiser les filtres/i });
-    fireEvent.click(resetButton);
+      expect(
+        screen.queryByRole("link", {
+          name: "Bangui la Coquette",
+        })
+      ).not.toBeInTheDocument();
 
-    // Vérifie que les morceaux réapparaissent
-    expect(screen.getAllByTestId("track-card")).toHaveLength(2);
+      expect(
+        screen.getAllByRole("article")
+      ).toHaveLength(1);
+    });
+  });
+
+  it("affiche un etat vide pour une recherche inexistante", async () => {
+    render(<CatalogPage />, { wrapper: AudioProvider });
+
+    fireEvent.change(
+      screen.getByRole("textbox", {
+        name: "Rechercher dans le catalogue",
+      }),
+      {
+        target: {
+          value: "MorceauInexistantXYZ",
+        },
+      }
+    );
+
+    await waitFor(() => {
+      expect(
+        screen.queryAllByRole("article")
+      ).toHaveLength(0);
+
+      expect(
+        screen.queryByRole("link", {
+          name: "Ködörö Anthem",
+        })
+      ).not.toBeInTheDocument();
+
+      expect(
+        screen.queryByRole("link", {
+          name: "Bangui la Coquette",
+        })
+      ).not.toBeInTheDocument();
+    });
+  });
+
+  it("recherche un titre existant", async () => {
+    render(<CatalogPage />, { wrapper: AudioProvider });
+
+    fireEvent.change(
+      screen.getByRole("textbox", {
+        name: "Rechercher dans le catalogue",
+      }),
+      {
+        target: {
+          value: "Bangui",
+        },
+      }
+    );
+
+    await waitFor(() => {
+      expect(
+        screen.getByRole("link", {
+          name: "Bangui la Coquette",
+        })
+      ).toBeInTheDocument();
+
+      expect(
+        screen.queryByRole("link", {
+          name: "Ködörö Anthem",
+        })
+      ).not.toBeInTheDocument();
+    });
+  });
+
+  it("permet de basculer entre grille et liste", () => {
+    render(<CatalogPage />, { wrapper: AudioProvider });
+
+    const listButton = screen.getByRole("button", {
+      name: "Vue liste",
+    });
+
+    fireEvent.click(listButton);
+
+    expect(listButton).toHaveAttribute(
+      "aria-pressed",
+      "true"
+    );
+
+    const gridButton = screen.getByRole("button", {
+      name: "Vue grille",
+    });
+
+    fireEvent.click(gridButton);
+
+    expect(gridButton).toHaveAttribute(
+      "aria-pressed",
+      "true"
+    );
   });
 });

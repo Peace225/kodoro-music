@@ -1,5 +1,6 @@
 "use client";
 
+import { SocialImage } from "@/components/shared/SocialImage";
 import { useState, useRef, useEffect } from "react";
 import { MessageSquare, Search, Send, ArrowLeft, Check, CheckCheck } from "lucide-react";
 
@@ -156,7 +157,7 @@ export function MessagingBlock({ initialMessages = DEFAULT_MESSAGES }: { initial
       );
     }, 1500);
 
-    // Simuler l'indicateur "en train d'écrire..." du contact après 2 secondes
+    // Simuler l'indicateur "en train d&apos;écrire..." du contact après 2 secondes
     setTimeout(() => {
       setIsContactTyping(true);
     }, 2000);
@@ -201,11 +202,11 @@ export function MessagingBlock({ initialMessages = DEFAULT_MESSAGES }: { initial
               <ArrowLeft className="w-4 h-4" /> Retour
             </button>
             <div className="flex items-center gap-2">
-              <img src={activeContact.avatar} alt={activeContact.name} className="w-6 h-6 rounded-lg object-cover" />
+              <SocialImage width={24} height={24} src={activeContact.avatar} alt={activeContact.name} className="w-6 h-6 rounded-lg object-cover" />
               <div className="flex flex-col items-end sm:items-start">
                 <span className="text-xs font-bold text-zinc-100">{activeContact.name}</span>
                 {isContactTyping && (
-                  <span className="text-[9px] text-violet-400 animate-pulse">en train d'écrire...</span>
+                  <span className="text-[9px] text-violet-400 animate-pulse">en train d&apos;écrire...</span>
                 )}
               </div>
             </div>
@@ -231,9 +232,9 @@ export function MessagingBlock({ initialMessages = DEFAULT_MESSAGES }: { initial
                   {chat.time}
                   {chat.sender === "user" && (
                     <>
-                      {chat.status === "sent" && <Check className="w-3 h-3 text-zinc-500" title="Envoyé" />}
-                      {chat.status === "delivered" && <CheckCheck className="w-3 h-3 text-zinc-400" title="Livré" />}
-                      {chat.status === "read" && <CheckCheck className="w-3 h-3 text-violet-400" title="Lu" />}
+                      {chat.status === "sent" && <Check className="w-3 h-3 text-zinc-500" role="img" aria-label="Envoyé" />}
+                      {chat.status === "delivered" && <CheckCheck className="w-3 h-3 text-zinc-400" role="img" aria-label="Livré" />}
+                      {chat.status === "read" && <CheckCheck className="w-3 h-3 text-violet-400" role="img" aria-label="Lu" />}
                     </>
                   )}
                 </span>
@@ -278,7 +279,7 @@ export function MessagingBlock({ initialMessages = DEFAULT_MESSAGES }: { initial
             <h3 className="font-bold text-sm text-zinc-100 flex items-center gap-2">
               <MessageSquare className="w-4 h-4 text-violet-400" /> Messagerie
             </h3>
-            <span className="text-[10px] text-violet-400 font-medium">Temps réel</span>
+            <span className="text-[10px] text-violet-400 font-medium">Simulation</span>
           </div>
 
           <div className="relative">
@@ -301,7 +302,7 @@ export function MessagingBlock({ initialMessages = DEFAULT_MESSAGES }: { initial
                   className="flex items-start justify-between p-2 rounded-xl hover:bg-zinc-800/50 transition cursor-pointer group"
                 >
                   <div className="flex items-center gap-2.5 min-w-0">
-                    <img src={msg.avatar} alt={msg.name} className="w-8 h-8 rounded-xl object-cover shrink-0" />
+                    <SocialImage width={32} height={32} src={msg.avatar} alt={msg.name} className="w-8 h-8 rounded-xl object-cover shrink-0" />
                     <div className="truncate">
                       <h4 className="text-xs font-semibold text-zinc-200 group-hover:text-violet-400 transition truncate">
                         {msg.name}

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Sparkles, Megaphone, TrendingUp, Users, ArrowUpRight, BarChart3, Globe, X, Plus, Trash2 } from "lucide-react";
+import { Sparkles, Megaphone, TrendingUp, Users, BarChart3, Globe, X, Plus, Trash2 } from "lucide-react";
 
 interface Campaign {
   id: string;
@@ -96,6 +96,17 @@ export default function MarketingPage() {
             Pilotez vos campagnes publicitaires, analysez la portée de vos morceaux et automatisez vos diffusions musicales.
           </p>
         </section>
+
+        <aside className="rounded-2xl border border-orange-400/20 bg-orange-500/5 p-4 text-sm text-zinc-300">
+          <strong className="text-orange-400">
+            Version de démonstration
+          </strong>
+          <p className="mt-2">
+            Les campagnes, budgets et statistiques présentés
+            sont simulés. Aucune publicité réelle ni dépense
+            ne sera déclenchée.
+          </p>
+        </aside>
 
         {/* Grille de métriques clés */}
         <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">

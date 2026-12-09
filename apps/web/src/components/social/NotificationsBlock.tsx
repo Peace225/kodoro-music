@@ -15,13 +15,13 @@ const DEFAULT_NOTIFS: NotificationItem[] = [
   {
     id: "1",
     type: "listen",
-    text: <><span className="font-semibold text-white">Aline Joker</span> a écouté votre démo <span className="text-violet-300">"Abidjan Bounce"</span>.</>,
+    text: <><span className="font-semibold text-white">Aline Joker</span> a écouté votre démo <span className="text-violet-300">&quot;Abidjan Bounce&quot;</span>.</>,
     time: "Il y a 10 min",
   },
   {
     id: "2",
     type: "payout",
-    text: <>Royauté de <span className="font-semibold text-emerald-400">+142.50 $</span> versée sur votre solde Kodoro.</>,
+    text: <>Royauté de <span className="font-semibold text-emerald-400">+142.50 $</span> — exemple de versement simulé.</>,
     time: "Il y a 2h",
   },
 ];
@@ -76,7 +76,7 @@ export function NotificationsBlock({ notifications = DEFAULT_NOTIFS }: { notific
               key={notif.id}
               onClick={() => {
                 if (notif.type === "payout") {
-                  showToast("Détails du versement affichés", "payment");
+                  showToast("Exemple de notification financière", "payment");
                 } else {
                   showToast("Redirection vers la démo...", "info");
                 }

@@ -2,9 +2,44 @@
   "name": "@kodoro/database",
   "version": "0.1.0",
   "private": true,
-  "main": "./src/client.ts",
-  "types": "./src/client.ts",
+  "main": "./dist/client.js",
+  "types": "./dist/client.d.ts",
   "dependencies": {
-    "@supabase/supabase-js": "^2.39.0"
+    "@prisma/adapter-pg": "7.10.1",
+    "@prisma/client": "7.10.1",
+    "@supabase/supabase-js": "^2.39.0",
+    "dotenv": "18.0.10",
+    "pg": "8.23.1"
+  },
+  "devDependencies": {
+    "@types/node": "24.19.4",
+    "@types/pg": "8.23.1",
+    "prisma": "7.10.1",
+    "tsx": "4.23.15",
+    "typescript": "5.9.2"
+  },
+  "type": "commonjs",
+  "engines": {
+    "node": ">=24.0.0"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/client.d.ts",
+      "require": "./dist/client.js",
+      "default": "./dist/client.js"
+    },
+    "./prisma": {
+      "types": "./dist/prisma.d.ts",
+      "require": "./dist/prisma.js",
+      "default": "./dist/prisma.js"
+    }
+  },
+  "scripts": {
+    "generate": "prisma generate",
+    "build": "pnpm run generate && tsc -p tsconfig.json",
+    "check-types": "pnpm run generate && tsc -p tsconfig.json --noEmit",
+    "db:validate": "prisma validate",
+    "db:status": "prisma migrate status",
+    "db:check": "tsx scripts/check-connection.ts"
   }
 }

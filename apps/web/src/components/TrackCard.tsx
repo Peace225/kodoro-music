@@ -31,7 +31,7 @@ export function TrackCard({
       {/* Pochette + Overlay Play/Pause */}
       <div className="relative w-16 h-16 sm:w-20 sm:h-20 rounded-xl overflow-hidden flex-shrink-0 bg-zinc-800">
         <Image
-          src={track.coverUrl}
+          src={track.coverUrl || "/default-cover.svg"}
           alt={track.title}
           fill
           sizes="80px"
@@ -58,7 +58,7 @@ export function TrackCard({
       <div className="flex-1 min-w-0 space-y-1">
         <div className="flex items-center gap-2">
           <span className="inline-block px-2.5 py-0.5 rounded-full text-[10px] font-semibold uppercase tracking-wider bg-zinc-800/80 text-zinc-300 border border-zinc-700/60">
-            {track.genre}
+            {track.genre || "Non classe"}
           </span>
           {isCurrent && (
             <span className="flex items-center gap-1 text-[11px] font-medium text-violet-400">

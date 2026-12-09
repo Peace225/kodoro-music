@@ -5,7 +5,7 @@ export const MOCK_POSTS: FeedPostProps[] = [
     id: "post-1",
     authorName: "David Milar",
     authorAvatar: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150",
-    genre: "Rap Centrafricain / Afro-Fusion",
+    genre: "Rap centrafricain / Afro-Fusion",
     timeAgo: "Environ 15 min",
     content: 'Voici le premier teaser exclusif de mon prochain EP "Nuit sur Bangui". Donnez-moi vos avis sur le mixage ! 🔥🎧',
     coverImage: "https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?w=800",

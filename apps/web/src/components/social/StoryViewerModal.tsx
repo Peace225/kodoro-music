@@ -1,7 +1,8 @@
 "use client";
 
-import { useState, useEffect } from "react";
-import { X, Heart, Send, MoreHorizontal, Smile } from "lucide-react";
+import { SocialImage } from "@/components/shared/SocialImage";
+import { useState, useEffect, useCallback } from "react";
+import { X, Heart, Send, MoreHorizontal } from "lucide-react";
 
 // Types pour définir la structure d'une Story
 export interface Story {
@@ -33,35 +34,30 @@ export function StoryViewerModal({ isOpen, onClose, stories, initialIndex = 0 }:
     }
   }, [isOpen, initialIndex]);
 
-  // Gestion de la progression automatique (ex: 5 secondes par story)
-  useEffect(() => {
-    if (!isOpen || isPaused) return;
-
-    const DURATION = 5000; // 5 secondes
-    const INTERVAL = 50; // Mise à jour toutes les 50ms
-    const step = (INTERVAL / DURATION) * 100;
-
-    const timer = setInterval(() => {
-      setProgress((prev) => {
-        if (prev + step >= 100) {
-          handleNext();
-          return 0;
-        }
-        return prev + step;
-      });
-    }, INTERVAL);
-
-    return () => clearInterval(timer);
-  }, [isOpen, isPaused, currentIndex]);
-
-  const handleNext = () => {
+  const handleNext = useCallback(() => {
     if (currentIndex < stories.length - 1) {
-      setCurrentIndex((prev) => prev + 1);
+      setCurrentIndex(currentIndex + 1);
       setProgress(0);
     } else {
-      onClose(); // Ferme la modale si c'est la dernière story
+      onClose();
     }
-  };
+  }, [currentIndex, stories.length, onClose]);
+
+  useEffect(() => {
+    if (!isOpen || isPaused || stories.length === 0) return;
+
+    const timer = setInterval(() => {
+      setProgress(previous => Math.min(previous + 1, 100));
+    }, 50);
+
+    return () => clearInterval(timer);
+  }, [isOpen, isPaused, currentIndex, stories.length]);
+
+  useEffect(() => {
+    if (isOpen && !isPaused && progress >= 100) {
+      handleNext();
+    }
+  }, [isOpen, isPaused, progress, handleNext]);
 
   const handlePrev = () => {
     if (currentIndex > 0) {
@@ -75,6 +71,8 @@ export function StoryViewerModal({ isOpen, onClose, stories, initialIndex = 0 }:
   if (!isOpen || stories.length === 0) return null;
 
   const currentStory = stories[currentIndex];
+
+  if (!currentStory) return null;
 
   return (
     <div className="fixed inset-0 z-[100] flex justify-center items-center bg-black/95 backdrop-blur-md">
@@ -128,7 +126,7 @@ export function StoryViewerModal({ isOpen, onClose, stories, initialIndex = 0 }:
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
               <div className="w-8 h-8 rounded-full border border-zinc-500 overflow-hidden">
-                <img src={currentStory.userAvatar} alt="avatar" className="w-full h-full object-cover" />
+                <SocialImage width={720} height={960} src={currentStory.userAvatar} alt="avatar" className="w-full h-full object-cover" />
               </div>
               <div className="flex items-center gap-2 drop-shadow-md">
                 <span className="font-semibold text-white text-sm">{currentStory.username}</span>

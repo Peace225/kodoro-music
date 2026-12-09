@@ -1,5 +1,6 @@
 "use client";
 
+import { SocialImage } from "@/components/shared/SocialImage";
 import { useState, useRef } from "react";
 import { Sparkles, Camera } from "lucide-react";
 
@@ -14,7 +15,7 @@ interface ProfileCardProps {
 }
 
 export function ProfileCard({
-  name = "Kodoro All-Stars",
+  name = "Ködörö All-Stars",
   handle = "@kodoro_official",
   avatarText = "KM",
   followers = "24.5k",
@@ -46,7 +47,7 @@ export function ProfileCard({
         >
           <div className="w-20 h-20 rounded-2xl bg-zinc-900 p-1 ring-4 ring-zinc-950 shadow-xl overflow-hidden">
             {avatarImage ? (
-              <img src={avatarImage} alt={name} className="w-full h-full object-cover rounded-xl" />
+              <SocialImage width={80} height={80} src={avatarImage} alt={name} className="w-full h-full object-cover rounded-xl" />
             ) : (
               <div className="w-full h-full bg-violet-600 rounded-xl flex items-center justify-center font-extrabold text-2xl text-white">
                 {avatarText}

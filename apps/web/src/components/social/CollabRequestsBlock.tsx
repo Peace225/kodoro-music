@@ -1,5 +1,6 @@
 "use client";
 
+import { SocialImage } from "@/components/shared/SocialImage";
 import { useState, useEffect } from "react";
 import { UserPlus, Check, X, Sparkles } from "lucide-react";
 
@@ -79,7 +80,7 @@ export function CollabRequestsBlock({ initialRequests = DEFAULT_REQUESTS }: { in
                 }`}
               >
                 <div className="flex items-center gap-2.5">
-                  <img src={req.avatar} alt={req.name} className="w-9 h-9 rounded-xl object-cover shrink-0" />
+                  <SocialImage width={36} height={36} src={req.avatar} alt={req.name} className="w-9 h-9 rounded-xl object-cover shrink-0" />
                   <div className="min-w-0 flex-1">
                     <h4 className="text-xs font-semibold text-zinc-100 truncate">{req.name}</h4>
                     <p className="text-[10px] text-violet-400 truncate">{req.role}</p>

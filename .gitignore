@@ -36,3 +36,17 @@ yarn-error.log*
 # Misc
 .DS_Store
 *.pem
+
+# KODORO backend environment and secrets
+.env
+.env.*
+!.env.example
+*.key
+*.p12
+*.jks
+*.keystore
+*.sql.gz
+*.dump
+
+# Generated Prisma client
+/packages/database/src/generated/prisma/
