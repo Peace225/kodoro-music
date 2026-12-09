@@ -21,6 +21,10 @@ import {
 import { PasswordService } from "./password.service";
 import { TokenService } from "./token.service";
 
+import {
+  isUniqueViolation
+} from "../../../database/utils/postgres-error";
+
 @Injectable()
 export class RegistrationService {
   private activeRegistrations = 0;
@@ -130,18 +134,7 @@ export class RegistrationService {
       };
 
     } catch (error: unknown) {
-      const failure = error as {
-        code?: string;
-        meta?: { code?: string };
-      } | null;
-
-      if (
-        failure?.code === "P2002" ||
-        (
-          failure?.code === "P2010" &&
-          failure?.meta?.code === "23505"
-        )
-      ) {
+      if (isUniqueViolation(error)) {
         throw new ConflictException(
           "Registration could not be completed"
         );
