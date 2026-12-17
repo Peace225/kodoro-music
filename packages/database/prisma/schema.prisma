@@ -80,7 +80,7 @@ enum ArtistCreditRole {
 
 model User {
   id          String     @id @default(uuid()) @db.Uuid
-  email       String?     @unique @db.VarChar(320)
+  email       String?    @unique @db.VarChar(320)
   username    String     @unique @db.VarChar(50)
   displayName String?    @db.VarChar(120)
   countryCode String?    @db.Char(2)
@@ -113,7 +113,7 @@ model User {
   audioReviews        AudioReview[]
 
   phoneIdentity AuthPhoneIdentity?
-  authConsents AuthConsent[]
+  authConsents  AuthConsent[]
 
   @@map("users")
 }
@@ -147,6 +147,8 @@ model Artist {
 
   members    ArtistMember[]
   recordings RecordingArtist[]
+
+  releases ReleaseArtist[]
 
   @@index([stageName])
   @@index([countryCode])
@@ -212,6 +214,9 @@ model Recording {
   artists     RecordingArtist[]
   favorites   Favorite[]
   audioAssets AudioAsset[]
+
+  releaseTracks ReleaseTrack[]
+  musicProducts MusicProduct[]
 
   @@index([workId])
   @@index([genreId])
@@ -842,7 +847,6 @@ model AudioTranscode {
   @@map("audio_transcodes")
 }
 
-
 // ======================================================
 // PHONE AUTHENTICATION AND REGISTRATION
 // ======================================================
@@ -869,11 +873,11 @@ enum AuthLegalDocumentType {
 }
 
 model AuthPhoneIdentity {
-  userId       String   @id @db.Uuid
-  phoneE164    String   @unique @db.VarChar(16)
-  verifiedAt   DateTime @db.Timestamptz(3)
-  createdAt    DateTime @default(now()) @db.Timestamptz(3)
-  updatedAt    DateTime @updatedAt @db.Timestamptz(3)
+  userId     String   @id @db.Uuid
+  phoneE164  String   @unique @db.VarChar(16)
+  verifiedAt DateTime @db.Timestamptz(3)
+  createdAt  DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt  DateTime @updatedAt @db.Timestamptz(3)
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
@@ -881,29 +885,29 @@ model AuthPhoneIdentity {
 }
 
 model AuthOtpChallenge {
-  id           String        @id @default(uuid()) @db.Uuid
-  phoneE164    String        @db.VarChar(16)
-  purpose      AuthOtpPurpose
-  status       AuthOtpStatus @default(PENDING)
+  id        String         @id @default(uuid()) @db.Uuid
+  phoneE164 String         @db.VarChar(16)
+  purpose   AuthOtpPurpose
+  status    AuthOtpStatus  @default(PENDING)
 
-  codeHash     String        @db.VarChar(64)
-  keyVersion   Int
+  codeHash   String @db.VarChar(64)
+  keyVersion Int
 
-  attempts     Int           @default(0)
-  maxAttempts  Int           @default(5)
+  attempts    Int @default(0)
+  maxAttempts Int @default(5)
 
-  ipHash       String?       @db.VarChar(64)
-  deviceHash   String?       @db.VarChar(64)
+  ipHash     String? @db.VarChar(64)
+  deviceHash String? @db.VarChar(64)
 
-  providerReference String?  @db.VarChar(200)
+  providerReference String? @db.VarChar(200)
 
-  createdAt    DateTime      @default(now()) @db.Timestamptz(3)
-  expiresAt    DateTime      @db.Timestamptz(3)
-  resendAfter  DateTime      @db.Timestamptz(3)
+  createdAt   DateTime @default(now()) @db.Timestamptz(3)
+  expiresAt   DateTime @db.Timestamptz(3)
+  resendAfter DateTime @db.Timestamptz(3)
 
-  sentAt       DateTime?     @db.Timestamptz(3)
-  verifiedAt   DateTime?     @db.Timestamptz(3)
-  consumedAt   DateTime?     @db.Timestamptz(3)
+  sentAt     DateTime? @db.Timestamptz(3)
+  verifiedAt DateTime? @db.Timestamptz(3)
+  consumedAt DateTime? @db.Timestamptz(3)
 
   registrationGrant AuthRegistrationGrant?
 
@@ -915,14 +919,14 @@ model AuthOtpChallenge {
 }
 
 model AuthRegistrationGrant {
-  id           String    @id @default(uuid()) @db.Uuid
-  challengeId  String    @unique @db.Uuid
-  tokenHash    String    @unique @db.VarChar(64)
+  id          String @id @default(uuid()) @db.Uuid
+  challengeId String @unique @db.Uuid
+  tokenHash   String @unique @db.VarChar(64)
 
-  createdAt    DateTime  @default(now()) @db.Timestamptz(3)
-  expiresAt    DateTime  @db.Timestamptz(3)
-  consumedAt   DateTime? @db.Timestamptz(3)
-  revokedAt    DateTime? @db.Timestamptz(3)
+  createdAt  DateTime  @default(now()) @db.Timestamptz(3)
+  expiresAt  DateTime  @db.Timestamptz(3)
+  consumedAt DateTime? @db.Timestamptz(3)
+  revokedAt  DateTime? @db.Timestamptz(3)
 
   challenge AuthOtpChallenge @relation(fields: [challengeId], references: [id], onDelete: Restrict)
 
@@ -931,14 +935,14 @@ model AuthRegistrationGrant {
 }
 
 model AuthRateLimit {
-  id          String   @id @default(uuid()) @db.Uuid
-  scope       String   @db.VarChar(80)
-  subjectHash String   @db.VarChar(64)
+  id          String @id @default(uuid()) @db.Uuid
+  scope       String @db.VarChar(80)
+  subjectHash String @db.VarChar(64)
 
   windowStart DateTime @db.Timestamptz(3)
   windowEnd   DateTime @db.Timestamptz(3)
 
-  requestCount Int    @default(0)
+  requestCount Int @default(0)
 
   createdAt DateTime @default(now()) @db.Timestamptz(3)
   updatedAt DateTime @updatedAt @db.Timestamptz(3)
@@ -956,9 +960,9 @@ model AuthLegalDocument {
   title       String                @db.VarChar(250)
   contentHash String                @db.VarChar(64)
 
-  isActive    Boolean               @default(false)
-  publishedAt DateTime?             @db.Timestamptz(3)
-  createdAt   DateTime              @default(now()) @db.Timestamptz(3)
+  isActive    Boolean   @default(false)
+  publishedAt DateTime? @db.Timestamptz(3)
+  createdAt   DateTime  @default(now()) @db.Timestamptz(3)
 
   consents AuthConsent[]
 
@@ -968,13 +972,13 @@ model AuthLegalDocument {
 }
 
 model AuthConsent {
-  id          String   @id @default(uuid()) @db.Uuid
-  userId      String   @db.Uuid
-  documentId  String   @db.Uuid
-  acceptedAt  DateTime @default(now()) @db.Timestamptz(3)
+  id         String   @id @default(uuid()) @db.Uuid
+  userId     String   @db.Uuid
+  documentId String   @db.Uuid
+  acceptedAt DateTime @default(now()) @db.Timestamptz(3)
 
-  ipHash      String?  @db.VarChar(64)
-  deviceHash  String?  @db.VarChar(64)
+  ipHash     String? @db.VarChar(64)
+  deviceHash String? @db.VarChar(64)
 
   user User @relation(fields: [userId], references: [id], onDelete: Restrict)
 
@@ -983,4 +987,127 @@ model AuthConsent {
   @@unique([userId, documentId])
   @@index([userId, acceptedAt])
   @@map("auth_consents")
+}
+
+// ==========================================
+// KODORO MUSIC V3 - MUSIC CATALOG
+// ==========================================
+
+enum ReleaseType {
+  SINGLE
+  EP
+  ALBUM
+}
+
+enum MusicProductType {
+  RELEASE
+  RECORDING
+}
+
+enum MusicProductStatus {
+  DRAFT
+  ACTIVE
+  INACTIVE
+  ARCHIVED
+}
+
+model Release {
+  id          String            @id @default(uuid()) @db.Uuid
+  slug        String            @unique @db.VarChar(180)
+  title       String            @db.VarChar(250)
+  description String?
+  type        ReleaseType
+  status      PublicationStatus @default(DRAFT)
+
+  coverKey    String?   @db.VarChar(500)
+  upc         String?   @unique @db.VarChar(14)
+  releaseDate DateTime? @db.Date
+  publishedAt DateTime? @db.Timestamptz(3)
+
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @db.Timestamptz(3)
+
+  tracks   ReleaseTrack[]
+  artists  ReleaseArtist[]
+  products MusicProduct[]
+
+  @@index([type, status, publishedAt])
+  @@index([status, releaseDate])
+  @@index([title])
+  @@map("releases")
+}
+
+model ReleaseTrack {
+  id          String @id @default(uuid()) @db.Uuid
+  releaseId   String @db.Uuid
+  recordingId String @db.Uuid
+
+  discNumber  Int @default(1)
+  trackNumber Int
+
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+
+  release   Release   @relation(fields: [releaseId], references: [id], onDelete: Restrict)
+  recording Recording @relation(fields: [recordingId], references: [id], onDelete: Restrict)
+
+  @@unique([releaseId, discNumber, trackNumber])
+  @@index([recordingId])
+  @@map("release_tracks")
+}
+
+model ReleaseArtist {
+  releaseId String           @db.Uuid
+  artistId  String           @db.Uuid
+  role      ArtistCreditRole
+  position  Int              @default(0)
+
+  release Release @relation(fields: [releaseId], references: [id], onDelete: Restrict)
+  artist  Artist  @relation(fields: [artistId], references: [id], onDelete: Restrict)
+
+  @@id([releaseId, artistId, role])
+  @@index([artistId])
+  @@map("release_artists")
+}
+
+model MusicProduct {
+  id     String             @id @default(uuid()) @db.Uuid
+  sku    String             @unique @db.VarChar(100)
+  type   MusicProductType
+  status MusicProductStatus @default(DRAFT)
+
+  releaseId   String? @db.Uuid
+  recordingId String? @db.Uuid
+
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @db.Timestamptz(3)
+
+  release   Release?   @relation(fields: [releaseId], references: [id], onDelete: Restrict)
+  recording Recording? @relation(fields: [recordingId], references: [id], onDelete: Restrict)
+
+  prices MusicPrice[]
+
+  @@index([status, type])
+  @@index([releaseId])
+  @@index([recordingId])
+  @@map("music_products")
+}
+
+model MusicPrice {
+  id        String  @id @default(uuid()) @db.Uuid
+  productId String  @db.Uuid
+  currency  String  @db.Char(3)
+  amount    Int
+  isActive  Boolean @default(false)
+
+  validFrom  DateTime  @default(now()) @db.Timestamptz(3)
+  validUntil DateTime? @db.Timestamptz(3)
+
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @db.Timestamptz(3)
+
+  product MusicProduct @relation(fields: [productId], references: [id], onDelete: Restrict)
+
+  @@index([productId, currency, isActive])
+  @@index([validFrom, validUntil])
+  @@map("music_prices")
 }
