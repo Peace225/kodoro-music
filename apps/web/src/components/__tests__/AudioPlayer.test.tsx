@@ -1,7 +1,7 @@
 import { waitFor } from "@testing-library/react";
 import { AudioProvider } from "@/context/AudioContext";
 import { render, screen, fireEvent } from "@testing-library/react";
-import CatalogPage from "../../app/catalog/page";
+import { CatalogPremium as CatalogPage } from "../../features/catalog/components/CatalogPremium";
 
 // Mock des composants dépendants pour isoler la page
 jest.mock("../../components/AISearchInput", () => ({
@@ -40,7 +40,7 @@ jest.mock("../../data/catalogData", () => ({
 }));
 
 
-describe("CatalogPage Component", () => {
+describe("Catalog demonstration compatibility", () => {
   beforeEach(() => {
     window.localStorage.clear();
   });
