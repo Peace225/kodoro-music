@@ -1,5 +1,7 @@
 "use client";
 
+import Link from "next/link";
+
 import { useEffect, useState } from "react";
 import type { FormEvent } from "react";
 
@@ -144,7 +146,7 @@ function ReleaseCard({
         </span>
 
         <h3 className="mt-1 font-bold">
-          {release.title}
+          <Link href={`/catalog/releases/${release.slug}`} className="hover:text-orange-400">{release.title}</Link>
         </h3>
 
         <p className="mt-2 text-xs text-zinc-400">
@@ -186,7 +188,7 @@ function ArtistCard({
 
       <div className={`min-w-0 flex-1 ${list ? "" : "pt-4"}`}>
         <h3 className="font-bold">
-          {artist.stage_name}
+          <Link href={`/catalog/artists/${artist.slug}`} className="hover:text-orange-400">{artist.stage_name}</Link>
         </h3>
 
         {artist.country_code && (
