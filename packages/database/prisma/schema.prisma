@@ -79,6 +79,8 @@ enum ArtistCreditRole {
 // ==========================================
 
 model User {
+  releaseFavorites ReleaseFavorite[]
+
   id          String     @id @default(uuid()) @db.Uuid
   email       String?    @unique @db.VarChar(320)
   username    String     @unique @db.VarChar(50)
@@ -1012,6 +1014,8 @@ enum MusicProductStatus {
 }
 
 model Release {
+  favorites ReleaseFavorite[]
+
   id          String            @id @default(uuid()) @db.Uuid
   slug        String            @unique @db.VarChar(180)
   title       String            @db.VarChar(250)
@@ -1110,4 +1114,18 @@ model MusicPrice {
   @@index([productId, currency, isActive])
   @@index([validFrom, validUntil])
   @@map("music_prices")
+}
+
+model ReleaseFavorite {
+  userId    String   @db.Uuid
+  releaseId String   @db.Uuid
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  release Release @relation(fields: [releaseId], references: [id], onDelete: Cascade)
+
+  @@id([userId, releaseId])
+  @@index([releaseId])
+  @@index([userId, createdAt, releaseId])
+  @@map("release_favorites")
 }
