@@ -36,14 +36,19 @@ const fieldClass =
   "outline-none focus:border-[#ff783e]";
 
 export default function RegisterForm({
-  initialType = "FAN"
+  initialType = "FAN",
+  phoneRegistrationEnabled = false
 }: {
   initialType?: AccountType;
+  phoneRegistrationEnabled?: boolean;
 }) {
   const [step, setStep] = useState(1);
 
   const [accountType, setAccountType] =
     useState<AccountType>(initialType);
+
+  const offerPhoneRegistration =
+    phoneRegistrationEnabled && step === 1 && accountType === "FAN";
 
   const [details, setDetails] = useState({
     name: "",
@@ -79,6 +84,8 @@ export default function RegisterForm({
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setMessage("");
+
+    if (offerPhoneRegistration) return;
 
     if (step < 3) {
       setStep(previous => previous + 1);
@@ -461,21 +468,37 @@ export default function RegisterForm({
             </button>
           )}
 
-          <button type="submit"
-            className="flex flex-1 items-center
-            justify-center gap-2 rounded-xl
-            bg-[#ff783e] py-4 font-bold text-black
-            hover:bg-[#ff925f]">
-
-            {step === 3 ? "Créer mon compte" : "Continuer"}
-            <ArrowRight size={17} />
-          </button>
+          {offerPhoneRegistration ? (
+            <Link href="/register/phone"
+              className="flex flex-1 items-center justify-center gap-2 rounded-xl
+                bg-[#ff783e] py-4 font-bold text-black hover:bg-[#ff925f]">
+              Continuer avec mon téléphone
+              <ArrowRight size={17} />
+            </Link>
+          ) : (
+            <button type="submit"
+              className="flex flex-1 items-center justify-center gap-2 rounded-xl
+                bg-[#ff783e] py-4 font-bold text-black hover:bg-[#ff925f]">
+              {step === 3 ? "Créer mon compte" : "Continuer"}
+              <ArrowRight size={17} />
+            </button>
+          )}
         </div>
 
-        <p className="text-xs leading-relaxed text-zinc-500">
-          Interface de préparation : aucun compte réel
-          ne sera créé et aucune donnée ne sera transmise.
-        </p>
+        {offerPhoneRegistration ? (
+          <div className="space-y-2 text-xs leading-relaxed text-zinc-400">
+            <p>Inscription auditeur disponible avec le simulateur SMS local.</p>
+            <button type="button" onClick={() => { setStep(2); setMessage(""); }}
+              className="font-semibold text-[#ff783e] hover:underline">
+              Utiliser le formulaire email (en préparation)
+            </button>
+          </div>
+        ) : (
+          <p className="text-xs leading-relaxed text-zinc-500">
+            Interface de préparation : aucun compte réel
+            ne sera créé et aucune donnée ne sera transmise.
+          </p>
+        )}
       </form>
 
       <p className="mt-8 text-center text-sm text-zinc-400">

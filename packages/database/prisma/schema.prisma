@@ -80,7 +80,7 @@ enum ArtistCreditRole {
 
 model User {
   id          String     @id @default(uuid()) @db.Uuid
-  email       String     @unique @db.VarChar(320)
+  email       String?     @unique @db.VarChar(320)
   username    String     @unique @db.VarChar(50)
   displayName String?    @db.VarChar(120)
   countryCode String?    @db.Char(2)
@@ -111,6 +111,9 @@ model User {
 
   uploadedAudioAssets AudioAsset[]
   audioReviews        AudioReview[]
+
+  phoneIdentity AuthPhoneIdentity?
+  authConsents AuthConsent[]
 
   @@map("users")
 }
@@ -837,4 +840,147 @@ model AudioTranscode {
   @@unique([reportId, profile])
   @@index([status])
   @@map("audio_transcodes")
+}
+
+
+// ======================================================
+// PHONE AUTHENTICATION AND REGISTRATION
+// ======================================================
+
+enum AuthOtpPurpose {
+  REGISTRATION
+  LOGIN
+  PHONE_CHANGE
+}
+
+enum AuthOtpStatus {
+  PENDING
+  SENT
+  VERIFIED
+  EXPIRED
+  LOCKED
+  SUPERSEDED
+  DELIVERY_FAILED
+}
+
+enum AuthLegalDocumentType {
+  TERMS_OF_SERVICE
+  PRIVACY_POLICY
+}
+
+model AuthPhoneIdentity {
+  userId       String   @id @db.Uuid
+  phoneE164    String   @unique @db.VarChar(16)
+  verifiedAt   DateTime @db.Timestamptz(3)
+  createdAt    DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt    DateTime @updatedAt @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("auth_phone_identities")
+}
+
+model AuthOtpChallenge {
+  id           String        @id @default(uuid()) @db.Uuid
+  phoneE164    String        @db.VarChar(16)
+  purpose      AuthOtpPurpose
+  status       AuthOtpStatus @default(PENDING)
+
+  codeHash     String        @db.VarChar(64)
+  keyVersion   Int
+
+  attempts     Int           @default(0)
+  maxAttempts  Int           @default(5)
+
+  ipHash       String?       @db.VarChar(64)
+  deviceHash   String?       @db.VarChar(64)
+
+  providerReference String?  @db.VarChar(200)
+
+  createdAt    DateTime      @default(now()) @db.Timestamptz(3)
+  expiresAt    DateTime      @db.Timestamptz(3)
+  resendAfter  DateTime      @db.Timestamptz(3)
+
+  sentAt       DateTime?     @db.Timestamptz(3)
+  verifiedAt   DateTime?     @db.Timestamptz(3)
+  consumedAt   DateTime?     @db.Timestamptz(3)
+
+  registrationGrant AuthRegistrationGrant?
+
+  @@index([phoneE164, purpose, createdAt])
+  @@index([status, expiresAt])
+  @@index([ipHash, createdAt])
+  @@index([deviceHash, createdAt])
+  @@map("auth_otp_challenges")
+}
+
+model AuthRegistrationGrant {
+  id           String    @id @default(uuid()) @db.Uuid
+  challengeId  String    @unique @db.Uuid
+  tokenHash    String    @unique @db.VarChar(64)
+
+  createdAt    DateTime  @default(now()) @db.Timestamptz(3)
+  expiresAt    DateTime  @db.Timestamptz(3)
+  consumedAt   DateTime? @db.Timestamptz(3)
+  revokedAt    DateTime? @db.Timestamptz(3)
+
+  challenge AuthOtpChallenge @relation(fields: [challengeId], references: [id], onDelete: Restrict)
+
+  @@index([expiresAt])
+  @@map("auth_registration_grants")
+}
+
+model AuthRateLimit {
+  id          String   @id @default(uuid()) @db.Uuid
+  scope       String   @db.VarChar(80)
+  subjectHash String   @db.VarChar(64)
+
+  windowStart DateTime @db.Timestamptz(3)
+  windowEnd   DateTime @db.Timestamptz(3)
+
+  requestCount Int    @default(0)
+
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @db.Timestamptz(3)
+
+  @@unique([scope, subjectHash, windowStart])
+  @@index([windowEnd])
+  @@map("auth_rate_limits")
+}
+
+model AuthLegalDocument {
+  id          String                @id @default(uuid()) @db.Uuid
+  type        AuthLegalDocumentType
+  version     String                @db.VarChar(80)
+  locale      String                @db.VarChar(12)
+  title       String                @db.VarChar(250)
+  contentHash String                @db.VarChar(64)
+
+  isActive    Boolean               @default(false)
+  publishedAt DateTime?             @db.Timestamptz(3)
+  createdAt   DateTime              @default(now()) @db.Timestamptz(3)
+
+  consents AuthConsent[]
+
+  @@unique([type, version, locale])
+  @@index([type, locale, isActive])
+  @@map("auth_legal_documents")
+}
+
+model AuthConsent {
+  id          String   @id @default(uuid()) @db.Uuid
+  userId      String   @db.Uuid
+  documentId  String   @db.Uuid
+  acceptedAt  DateTime @default(now()) @db.Timestamptz(3)
+
+  ipHash      String?  @db.VarChar(64)
+  deviceHash  String?  @db.VarChar(64)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Restrict)
+
+  document AuthLegalDocument @relation(fields: [documentId], references: [id], onDelete: Restrict)
+
+  @@unique([userId, documentId])
+  @@index([userId, acceptedAt])
+  @@map("auth_consents")
 }

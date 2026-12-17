@@ -7,6 +7,8 @@ import "./globals.css";
 import { AudioProvider } from "../context/AudioContext";
 import { GlobalAudioPlayerBar } from "../components/GlobalAudioPlayerBar";
 import { PlatformShell } from "@/components/layout/PlatformShell";
+import { ListenerAccountProvider } from "@/features/auth/components/ListenerAccountProvider";
+import { getLocalPhoneRegistrationConfig } from "@/features/auth/data/local-phone-registration";
 
 // 1. Importation du ToastProvider
 import { ToastProvider } from "../components/social/ToastProvider"; 
@@ -35,7 +37,9 @@ export default function RootLayout({
         <ToastProvider>
           <AudioProvider>
             {/* Conteneur global centré et élargi à 1400px pour la Navbar et le contenu principal */}
-            <PlatformShell>{children}</PlatformShell>
+            <ListenerAccountProvider enabled={getLocalPhoneRegistrationConfig() !== null}>
+              <PlatformShell>{children}</PlatformShell>
+            </ListenerAccountProvider>
 
             {/* Barre de lecture fixe en bas */}
             <GlobalAudioPlayerBar />

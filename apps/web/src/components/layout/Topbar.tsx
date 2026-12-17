@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import ListenerAccountMenu from "@/features/auth/components/ListenerAccountMenu";
 
 import {
   Menu,
@@ -36,7 +37,8 @@ export function Topbar({
 
       <div className="flex min-w-0 items-center justify-end gap-3 sm:shrink-0">
 
-        <Link
+        <ListenerAccountMenu>
+<Link
           href="/login"
           className="text-xs font-medium text-zinc-300 hover:text-white sm:text-sm"
         >
@@ -51,6 +53,7 @@ export function Topbar({
 
           Inscription
         </Link>
+        </ListenerAccountMenu>
 
       </div>
 

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 
 import AuthLayout from "../../features/auth/components/AuthLayout";
 import RegisterForm from "../../features/auth/components/RegisterForm";
+import { getLocalPhoneRegistrationConfig } from "../../features/auth/data/local-phone-registration";
 
 import type {
   AccountType
@@ -29,7 +30,7 @@ export default async function RegisterPage({
 
   return (
     <AuthLayout>
-      <RegisterForm initialType={initialType} />
+      <RegisterForm initialType={initialType} phoneRegistrationEnabled={Boolean(getLocalPhoneRegistrationConfig())} />
     </AuthLayout>
   );
 }
