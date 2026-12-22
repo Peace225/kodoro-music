@@ -40,6 +40,15 @@ jest.mock("../../data/catalogData", () => ({
 }));
 
 
+
+// JSDOM ne garantit pas la fin des animations de sortie. Ce test vérifie
+// le résultat du filtre, pas l'animation : les cartes sortent immédiatement.
+jest.mock("framer-motion", () => ({
+  ...jest.requireActual<typeof import("framer-motion")>("framer-motion"),
+  AnimatePresence: ({ children }: { children?: import("react").ReactNode }) =>
+    children ?? null,
+}));
+
 describe("Catalog demonstration compatibility", () => {
   beforeEach(() => {
     window.localStorage.clear();
@@ -90,32 +99,28 @@ describe("Catalog demonstration compatibility", () => {
     ).toHaveLength(2);
   });
 
-  it("filtre les titres par genre musical", async () => {
+  it("filtre les titres par genre musical", () => {
     render(<CatalogPage />, { wrapper: AudioProvider });
 
-    fireEvent.click(
-      screen.getByRole("button", {
-        name: /^Afro-fusion/,
-      })
-    );
+    const afroFusion = screen.getByRole("button", { name: /^Afro-fusion/ });
+    fireEvent.click(afroFusion);
 
-    await waitFor(() => {
-      expect(
-        screen.getByRole("link", {
-          name: "Ködörö Anthem",
-        })
-      ).toBeInTheDocument();
+    expect(afroFusion).toHaveAttribute("aria-pressed", "true");
+    expect(
+      screen.getByRole("link", { name: "Ködörö Anthem" })
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByRole("link", { name: "Bangui la Coquette" })
+    ).not.toBeInTheDocument();
+    expect(screen.getAllByRole("article")).toHaveLength(1);
 
-      expect(
-        screen.queryByRole("link", {
-          name: "Bangui la Coquette",
-        })
-      ).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Tous les genres" }));
 
-      expect(
-        screen.getAllByRole("article")
-      ).toHaveLength(1);
-    });
+    expect(afroFusion).toHaveAttribute("aria-pressed", "false");
+    expect(
+      screen.getByRole("link", { name: "Bangui la Coquette" })
+    ).toBeInTheDocument();
+    expect(screen.getAllByRole("article")).toHaveLength(2);
   });
 
   it("affiche un etat vide pour une recherche inexistante", async () => {

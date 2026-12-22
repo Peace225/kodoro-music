@@ -3,6 +3,8 @@
 import { useEffect, useState } from "react";
 
 import Link from "next/link";
+import { ListenerFavoriteButton } from "@/features/library/components/ListenerFavoriteButton";
+import { AddToListenerPlaylist } from "@/features/library/components/AddToListenerPlaylist";
 
 import {
   ArrowLeft,
@@ -196,6 +198,10 @@ function ReleaseContent({
             {release.title}
           </h1>
 
+          <div className="mt-3">
+            <ListenerFavoriteButton kind="RELEASE" targetId={release.id} title={release.title} />
+          </div>
+
           <p className="mt-4 text-sm text-zinc-300">
             {release.track_count} piste(s)
           </p>
@@ -381,6 +387,11 @@ function RecordingContent({
         <h1 className="mt-2 break-words text-3xl font-black sm:text-5xl">
           {recording.title}
         </h1>
+
+        <div className="mt-3">
+          <ListenerFavoriteButton kind="RECORDING" targetId={recording.id} title={recording.title} />
+          <div className="mt-2"><AddToListenerPlaylist recordingId={recording.id} /></div>
+        </div>
 
         <dl className="mt-6 space-y-3 text-sm">
           <div>

@@ -177,7 +177,7 @@ export function PrivacyConsent() {
 
           <p className="mt-5 text-sm leading-relaxed text-zinc-300">
             Choisissez si vous souhaitez conserver
-            votre historique musical sur cet appareil.
+            votre historique de démonstration sur cet appareil.
             Vous pourrez modifier votre choix à tout
             moment depuis le pied de page.
           </p>
@@ -217,7 +217,7 @@ export function PrivacyConsent() {
                   />
 
                   <span className="flex-1 text-sm font-bold">
-                    Historique musical
+                    Historique de démonstration (local)
                   </span>
 
                   <input

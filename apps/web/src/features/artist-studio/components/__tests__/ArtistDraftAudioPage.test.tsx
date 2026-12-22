@@ -1,0 +1,30 @@
+import { fireEvent,render,screen } from "@testing-library/react";
+import { ArtistDraftAudioPage } from "../ArtistDraftAudioPage";
+import { useListenerAccount,type ListenerAccount } from "@/features/auth/components/ListenerAccountProvider";
+import { artistAudioRequest,ArtistAudioApiError } from "../../services/artist-audio-api";
+jest.mock("@/features/auth/components/ListenerAccountProvider",()=>({useListenerAccount:jest.fn()}));
+jest.mock("../../services/artist-audio-api",()=>({...jest.requireActual("../../services/artist-audio-api"),artistAudioRequest:jest.fn()}));
+const account=jest.mocked(useListenerAccount as ()=>Pick<ListenerAccount,"status"|"profile">|null);
+const request=jest.mocked(artistAudioRequest);
+const draftId="aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
+const ts="2026-12-21T22:00:00Z";
+beforeEach(()=>{account.mockReset().mockReturnValue({status:"authenticated",profile:{userId:"a"} as ListenerAccount["profile"]});request.mockReset();});
+test("requires a file and permission confirmation before providing binary bytes",async()=>{
+  request.mockResolvedValueOnce({draftId,audio:null}).mockResolvedValueOnce({draftId,audio:{format:"WAV",sizeBytes:256,uploadedAt:ts,rightsAttestedAt:ts}});
+  render(<ArtistDraftAudioPage draftId={draftId}/>);
+  const field=await screen.findByLabelText(/fichier audio/i),submit=screen.getByRole("button",{name:"Déposer le fichier"});
+  const f=new File([new Uint8Array(256)],"qa.wav",{type:"audio/wav"});
+  fireEvent.change(field,{target:{files:[f]}});
+  expect(submit).toBeDisabled();
+  fireEvent.click(screen.getByRole("checkbox"));
+  expect(submit).toBeEnabled();
+  fireEvent.submit(submit.closest("form")!);
+  expect(request).toHaveBeenLastCalledWith({action:"ATTACH",draftId,rights:"1"},expect.anything(),f);
+  expect(await screen.findByRole("status")).toHaveTextContent("Analyse audio en attente");
+});
+test("a rejected artist sees no upload form",async()=>{
+  request.mockRejectedValue(new ArtistAudioApiError(403));
+  render(<ArtistDraftAudioPage draftId={draftId}/>);
+  expect(await screen.findByRole("link",{name:/doit être approuvée/i})).toBeInTheDocument();
+  expect(screen.queryByLabelText(/fichier audio/i)).not.toBeInTheDocument();
+});

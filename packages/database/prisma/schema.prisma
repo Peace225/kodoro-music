@@ -117,6 +117,8 @@ model User {
   phoneIdentity AuthPhoneIdentity?
   authConsents  AuthConsent[]
 
+  listenerPurchaseAccess ListenerPurchaseAccess[]
+
   @@map("users")
 }
 
@@ -224,6 +226,10 @@ model Recording {
   @@index([genreId])
   @@index([status, createdAt])
   @@index([title])
+  playlistTracks ListenerPlaylistTrack[]
+
+  historyEntries ListenerHistoryEntry[]
+
   @@map("recordings")
 }
 
@@ -405,6 +411,16 @@ model ListenerProfile {
   updatedAt         DateTime @updatedAt @db.Timestamptz(3)
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  playlists ListenerPlaylist[]
+
+  historyPreference ListenerHistoryPreference?
+
+  artistAccessApplication ArtistAccessApplication?
+  artistStudioDrafts ArtistStudioDraft[]
+
+  artistWorkspaceProfile ArtistWorkspaceProfile?
+  artistReleasePlans ArtistReleasePlan[]
 
   @@map("listener_profiles")
 }
@@ -1093,6 +1109,8 @@ model MusicProduct {
   @@index([status, type])
   @@index([releaseId])
   @@index([recordingId])
+  listenerPurchaseAccess ListenerPurchaseAccess[]
+
   @@map("music_products")
 }
 
@@ -1128,4 +1146,245 @@ model ReleaseFavorite {
   @@index([releaseId])
   @@index([userId, createdAt, releaseId])
   @@map("release_favorites")
+}
+
+model ListenerPlaylist {
+  id        String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId    String   @db.Uuid
+  name      String   @db.VarChar(100)
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime @default(now()) @db.Timestamptz(3)
+
+  listener ListenerProfile        @relation(fields: [userId], references: [userId], onDelete: Cascade)
+  tracks   ListenerPlaylistTrack[]
+
+  @@index([userId, updatedAt(sort: Desc), id(sort: Desc)])
+  @@map("listener_playlists")
+}
+
+model ListenerPlaylistTrack {
+  playlistId  String   @db.Uuid
+  recordingId String   @db.Uuid
+  position    Int
+  addedAt     DateTime @default(now()) @db.Timestamptz(3)
+
+  playlist  ListenerPlaylist @relation(fields: [playlistId], references: [id], onDelete: Cascade)
+  recording Recording        @relation(fields: [recordingId], references: [id], onDelete: Cascade)
+
+  @@id([playlistId, recordingId])
+  @@unique([playlistId, position])
+  @@index([recordingId])
+  @@map("listener_playlist_tracks")
+}
+
+model ListenerHistoryPreference {
+  userId   String  @id @db.Uuid
+  enabled  Boolean @default(false)
+  revision String  @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+
+  listener ListenerProfile        @relation(fields: [userId], references: [userId], onDelete: Cascade)
+  entries  ListenerHistoryEntry[]
+
+  @@map("listener_history_preferences")
+}
+
+model ListenerHistoryEntry {
+  userId      String   @db.Uuid
+  recordingId String   @db.Uuid
+  playedAt    DateTime @db.Timestamptz(3)
+
+  preference ListenerHistoryPreference @relation(fields: [userId], references: [userId], onDelete: Cascade)
+  recording  Recording                 @relation(fields: [recordingId], references: [id], onDelete: Cascade)
+
+  @@id([userId, recordingId])
+  @@index([userId, playedAt(sort: Desc), recordingId(sort: Desc)])
+  @@index([recordingId])
+  @@map("listener_history_entries")
+}
+
+model ArtistAccessApplication {
+  userId      String   @id @db.Uuid
+  stageName   String   @db.VarChar(120)
+  countryCode String   @db.Char(2)
+  status      String   @default("PENDING") @db.VarChar(16)
+  submittedAt DateTime @default(now()) @db.Timestamptz(3)
+
+  requestId  String    @unique @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  reviewedAt DateTime? @db.Timestamptz(3)
+
+  listener ListenerProfile @relation(fields: [userId], references: [userId], onDelete: Cascade)
+
+  @@index([status, submittedAt])
+  @@map("artist_access_applications")
+}
+
+model ArtistStudioDraft {
+  id        String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId    String   @db.Uuid
+  title     String   @db.VarChar(160)
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+
+  listener ListenerProfile @relation(fields: [userId], references: [userId], onDelete: Cascade)
+
+  audio ArtistDraftAudioFile?
+
+  @@index([userId, createdAt(sort: Desc), id(sort: Desc)])
+  releasePlanTracks ArtistReleasePlanTrack[]
+
+  @@unique([id, userId])
+  releaseRights ArtistReleaseRight[]
+
+  @@map("artist_studio_drafts")
+}
+
+model ArtistDraftAudioFile {
+  draftId          String   @id @db.Uuid
+  format           String   @db.VarChar(4)
+  sizeBytes        Int
+  sha256           String   @db.Char(64)
+  content          Bytes   @db.ByteA
+  uploadedAt       DateTime @default(now()) @db.Timestamptz(3)
+  rightsAttestedAt DateTime @default(now()) @db.Timestamptz(3)
+
+  draft ArtistStudioDraft @relation(fields: [draftId], references: [id], onDelete: Cascade)
+
+  assetVersion String @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  analysis ArtistDraftAudioAnalysis?
+
+  @@unique([draftId, assetVersion])
+  @@map("artist_draft_audio_files")
+}
+
+model ArtistDraftAudioAnalysis {
+  draftId       String   @id @db.Uuid
+  assetVersion  String   @db.Uuid
+  fileSha256    String   @db.Char(64)
+  policyVersion String   @db.VarChar(40)
+  verdict       String   @db.VarChar(24)
+  report        Json     @db.JsonB
+  analyzedAt    DateTime @default(now()) @db.Timestamptz(3)
+
+  file ArtistDraftAudioFile @relation(fields: [draftId, assetVersion], references: [draftId, assetVersion], onDelete: Cascade)
+
+  @@unique([draftId, assetVersion])
+  previewApproval ArtistDraftPreviewApproval?
+
+  @@map("artist_draft_audio_analyses")
+}
+
+model ArtistDraftPreviewApproval {
+  draftId      String   @id @db.Uuid
+  assetVersion String   @db.Uuid
+  analysisAt   DateTime @db.Timestamptz(3)
+  approvedAt   DateTime @default(now()) @db.Timestamptz(3)
+
+  analysis ArtistDraftAudioAnalysis @relation(fields: [draftId, assetVersion], references: [draftId, assetVersion], onDelete: Cascade)
+
+  @@unique([draftId, assetVersion])
+  @@map("artist_draft_preview_approvals")
+}
+
+model ArtistWorkspaceProfile {
+  userId    String   @id @db.Uuid
+  biography String   @default("") @db.VarChar(500)
+  updatedAt DateTime @default(now()) @db.Timestamptz(3)
+  listener  ListenerProfile @relation(fields: [userId], references: [userId], onDelete: Cascade)
+
+  @@map("artist_workspace_profiles")
+}
+
+model ArtistReleasePlan {
+  id        String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId    String   @db.Uuid
+  title     String   @db.VarChar(160)
+  kind      String   @db.VarChar(6)
+  updatedAt DateTime @default(now()) @db.Timestamptz(3)
+  listener  ListenerProfile @relation(fields: [userId], references: [userId], onDelete: Cascade)
+  tracks    ArtistReleasePlanTrack[]
+
+  @@unique([id, userId])
+  @@index([userId, updatedAt(sort: Desc)])
+  rights ArtistReleaseRight[]
+  review ArtistReleaseReview?
+
+  commerce ArtistReleaseCommerce?
+
+  @@map("artist_release_plans")
+}
+
+model ArtistReleasePlanTrack {
+  releaseId String @db.Uuid
+  draftId   String @db.Uuid
+  userId    String @db.Uuid
+  position  Int
+  release   ArtistReleasePlan @relation(fields: [releaseId, userId], references: [id, userId], onDelete: Cascade)
+  draft     ArtistStudioDraft @relation(fields: [draftId, userId], references: [id, userId], onDelete: Cascade)
+
+  @@id([releaseId, draftId])
+  @@unique([releaseId, position])
+  @@index([draftId, userId])
+  @@map("artist_release_plan_tracks")
+}
+
+model ArtistReleaseRight {
+  releaseId  String   @db.Uuid
+  draftId    String   @db.Uuid
+  userId     String   @db.Uuid
+  basis      String   @db.VarChar(8)
+  streaming  Boolean
+  sale       Boolean
+  reference  String   @default("") @db.VarChar(300)
+  declaredAt DateTime @default(now()) @db.Timestamptz(3)
+
+  release ArtistReleasePlan @relation(fields: [releaseId, userId], references: [id, userId], onDelete: Cascade)
+  draft   ArtistStudioDraft @relation(fields: [draftId, userId], references: [id, userId], onDelete: Cascade)
+
+  @@id([releaseId, draftId])
+  @@index([draftId, userId])
+  @@map("artist_release_rights")
+}
+
+model ArtistReleaseReview {
+  releaseId    String   @id @db.Uuid
+  submissionId String   @unique @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  snapshot     Json     @db.JsonB
+  status       String   @db.VarChar(24)
+  note         String?  @db.VarChar(500)
+  submittedAt  DateTime @default(now()) @db.Timestamptz(3)
+  reviewedAt   DateTime? @db.Timestamptz(3)
+
+  release ArtistReleasePlan @relation(fields: [releaseId], references: [id], onDelete: Cascade)
+
+  @@index([status, submittedAt])
+  @@map("artist_release_reviews")
+}
+
+model ArtistReleaseCommerce {
+  releaseId String   @id @db.Uuid
+  mode      String   @db.VarChar(4)
+  amount    Int?
+  currency  String   @default("XOF") @db.Char(3)
+  updatedAt DateTime @default(now()) @db.Timestamptz(3)
+
+  release ArtistReleasePlan @relation(fields: [releaseId], references: [id], onDelete: Cascade)
+
+  @@map("artist_release_commerce")
+}
+
+model ListenerPurchaseAccess {
+  id           String      @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId       String      @db.Uuid
+  productId    String      @db.Uuid
+  title        String      @db.VarChar(250)
+  releaseType  ReleaseType
+  acquiredAt   DateTime    @default(now()) @db.Timestamptz(3)
+  revokedAt    DateTime?   @db.Timestamptz(3)
+
+  user    User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  product MusicProduct @relation(fields: [productId], references: [id], onDelete: Restrict)
+
+  // PostgreSQL enforces one active access per user and product via a partial index.
+  @@index([userId, acquiredAt(sort: Desc), id(sort: Desc)], map: "listener_purchase_access_user_page_idx")
+  @@index([productId], map: "listener_purchase_access_productId_idx")
+  @@map("listener_purchase_access")
 }

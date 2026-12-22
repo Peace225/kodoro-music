@@ -28,6 +28,7 @@ const navigation = [
 
 const library = [
   { label: "Mes favoris", href: "/library/favorites", icon: Heart },
+  { label: "Mes achats", href: "/library/purchases", icon: Library },
   { label: "Mes playlists", href: "/library/playlists", icon: ListMusic },
   { label: "Écoutés récemment", href: "/library/history", icon: History },
 ];

@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
-import { ListeningHistoryPage } from "@/features/library/components/ListeningHistoryPage";
+import { ListenerAccountHistoryPage } from "@/features/library/components/ListenerAccountHistoryPage";
 
 export const metadata: Metadata = {
   title: "Écoutés récemment | Ködörö Music",
 };
 
 export default function Page() {
-  return <ListeningHistoryPage />;
+  return <ListenerAccountHistoryPage />;
 }

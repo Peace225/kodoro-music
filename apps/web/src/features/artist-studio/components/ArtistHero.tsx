@@ -201,10 +201,10 @@ export function ArtistHero() {
             }}
           >
             <Link
-              href="/register?role=artist"
+              href="/artist-studio/access"
               className="inline-flex items-center gap-3 rounded-full bg-[#ff783e] px-6 py-4 text-sm font-bold text-black shadow-[0_0_35px_rgba(255,120,62,0.2)] transition hover:bg-orange-300"
             >
-              Rejoindre Artist Studio
+              Demander un accès artiste
               <ArrowUpRight className="h-5 w-5" />
             </Link>
           </motion.div>
@@ -219,7 +219,7 @@ export function ArtistHero() {
         </motion.div>
 
         <p className="mt-5 text-xs text-zinc-400">
-          Programme en développement — accès professionnel à venir.
+          La demande d’accès ne permet pas encore de déposer ni de publier.
         </p>
       </div>
 

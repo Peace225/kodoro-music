@@ -2,6 +2,7 @@
 
 import { useEffect,useRef,useState,type FormEvent } from "react";
 import Link from "next/link";
+import { openPrivacyPreferences } from "../../privacy/services/privacyStorage";
 import { useRouter } from "next/navigation";
 import { CheckCircle2,Globe,LogOut,ShieldCheck,Smartphone,Trash2 } from "lucide-react";
 import type { ListenerAccount } from "./ListenerAccountProvider";
@@ -129,7 +130,13 @@ export default function ListenerSettingsPanel({account,profile,disabled,onBusyCh
           <p className="mt-2 text-xs text-zinc-500">La préférence n’entraîne pas encore de traduction de l’interface.</p>
           {feedback(["language"])}
         </div>
-        <div className="pt-4"><Link href="/legal" className="text-sm font-medium text-[#ff9d72] hover:underline">Conditions et confidentialité</Link></div>
+        <div className="space-y-3 pt-4">
+          <button type="button" disabled={blocked} onClick={openPrivacyPreferences} className={secondary}>
+            Préférences de confidentialité
+          </button>
+          <p className="text-xs text-zinc-400">Ces préférences sont enregistrées sur cet appareil.</p>
+          <Link href="/legal" className="inline-block text-sm font-medium text-[#ff9d72] hover:underline">Conditions et confidentialité</Link>
+        </div>
       </div>
     </div>
     <div className={card}>

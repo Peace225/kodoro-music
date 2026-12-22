@@ -114,7 +114,7 @@ export function ArtistJourney() {
         </p>
 
         <Link
-          href="/register?role=artist"
+          href="/artist-studio/access"
           className="mt-8 inline-flex items-center gap-2 rounded-full bg-[#ff783e] px-6 py-4 text-sm font-bold text-black"
         >
           Découvrir le parcours artiste

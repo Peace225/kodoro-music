@@ -93,3 +93,15 @@ test("logout from settings redirects to phone sign-in",async()=>{
   await waitFor(()=>expect(mockReplace).toHaveBeenCalledWith("/register/phone"));
   expect(mockLogout).toHaveBeenCalledTimes(1);
 });
+
+test("privacy settings open the existing preferences panel",()=>{
+  const handler=jest.fn();
+  window.addEventListener("kodoro:privacy-open",handler);
+  try {
+    render(<ListenerProfilePage/>);
+    fireEvent.click(screen.getByRole("button",{name:"Préférences de confidentialité"}));
+    expect(handler).toHaveBeenCalledTimes(1);
+  } finally {
+    window.removeEventListener("kodoro:privacy-open",handler);
+  }
+});
