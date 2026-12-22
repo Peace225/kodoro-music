@@ -5,7 +5,7 @@ const {ListenerPurchasesService}=require("../dist/modules/auth/services/listener
 const {ListenerPurchasesController}=require("../dist/modules/auth/listener-purchases.controller");
 const token=randomBytes(32).toString("base64url"),auth="Bearer "+token;
 const id="aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
-const item={id,title:"Sortie de vérification",releaseType:"EP",acquiredAt:"2026-12-22T00:00:00.000Z"};
+const item={id,title:"Sortie de vérification",releaseType:"EP",acquiredAt:"2026-12-22T00:00:00.000Z",simulation:false,simulatedAmount:null};
 const page={items:[item],nextCursor:null,playbackEnabled:false};
 const old={NODE_ENV:process.env.NODE_ENV,KODORO_LOCAL_EXPRESS_AUTH:process.env.KODORO_LOCAL_EXPRESS_AUTH};
 test.before(()=>Object.assign(process.env,{NODE_ENV:"development",KODORO_LOCAL_EXPRESS_AUTH:"1"}));

@@ -1,0 +1,48 @@
+import {act,fireEvent,render,screen,waitFor} from "@testing-library/react";
+import {useListenerAccount} from "@/features/auth/components/ListenerAccountProvider";
+import {ArtistMobileMoneyPage} from "../ArtistMobileMoneyPage";
+import {artistMobileMoney} from "../../services/artist-mobile-money-api";
+import type {MobileMoneySnapshot} from "../../services/artist-mobile-money-contract";
+jest.mock("@/features/auth/components/ListenerAccountProvider",()=>({useListenerAccount:jest.fn()}));
+jest.mock("../../services/artist-mobile-money-api",()=>({...jest.requireActual("../../services/artist-mobile-money-api"),artistMobileMoney:jest.fn()}));
+const account=useListenerAccount as jest.Mock,api=jest.mocked(artistMobileMoney);
+const empty:MobileMoneySnapshot={status:"NONE",version:null,provider:null,maskedPhone:null,currency:"XAF",verificationEnabled:false,payoutEnabled:false};
+const saved:MobileMoneySnapshot={...empty,status:"UNVERIFIED",version:"aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",provider:"ORANGE_MONEY_RCA",maskedPhone:"+236****1234"};
+beforeEach(()=>{account.mockReset().mockReturnValue({status:"authenticated",profile:{userId:"qa-a"}});api.mockReset();});
+test("requires explicit ownership, then clears the full input and shows only a mask",async()=>{
+ api.mockResolvedValueOnce(empty).mockResolvedValueOnce(saved);
+ render(<ArtistMobileMoneyPage/>);
+ const phone=await screen.findByLabelText("Numéro Orange Money (8 chiffres)");
+ fireEvent.change(phone,{target:{value:"00001234"}});
+ const save=screen.getByRole("button",{name:"Enregistrer en privé"});
+ expect(save).toBeDisabled();
+ fireEvent.click(screen.getByRole("checkbox"));
+ fireEvent.click(save);
+ expect(api).toHaveBeenLastCalledWith({action:"SAVE",provider:"ORANGE_MONEY_RCA",phoneE164:"+23600001234",ownerAttested:true,expectedVersion:null},expect.anything());
+ expect(await screen.findByText("+236****1234")).toBeInTheDocument();
+ expect(phone).toHaveValue("");
+ expect(screen.getByText("Non vérifié")).toBeInTheDocument();
+ expect(screen.queryByRole("button",{name:/verser|retirer de l’argent/i})).not.toBeInTheDocument();
+});
+test("removes only after confirmation and sends the current version",async()=>{
+ api.mockResolvedValueOnce(saved).mockResolvedValueOnce(empty);
+ render(<ArtistMobileMoneyPage/>);
+ fireEvent.click(await screen.findByRole("button",{name:"Retirer ce numéro"}));
+ expect(api).toHaveBeenCalledTimes(1);
+ fireEvent.click(screen.getByRole("button",{name:"Confirmer le retrait"}));
+ expect(api).toHaveBeenLastCalledWith({action:"REMOVE",expectedVersion:saved.version},expect.anything());
+ expect(await screen.findByText("Aucun numéro préparé.")).toBeInTheDocument();
+});
+test("old session cannot render its private destination after account switch",async()=>{
+ let finish!:(v:MobileMoneySnapshot)=>void;
+ api.mockImplementationOnce(()=>new Promise(resolve=>{finish=resolve;})).mockResolvedValueOnce(empty);
+ const view=render(<ArtistMobileMoneyPage/>);
+ await waitFor(()=>expect(api).toHaveBeenCalledTimes(1));
+ const signal=api.mock.calls[0]?.[1];
+ account.mockReturnValue({status:"authenticated",profile:{userId:"qa-b"}});
+ view.rerender(<ArtistMobileMoneyPage/>);
+ await act(async()=>finish(saved));
+ expect(signal?.aborted).toBe(true);
+ expect(await screen.findByText("Aucun numéro préparé.")).toBeInTheDocument();
+ expect(screen.queryByText("+236****1234")).not.toBeInTheDocument();
+});

@@ -6,6 +6,8 @@ import {useListenerAccount} from "@/features/auth/components/ListenerAccountProv
 import {loadPurchases,PurchasesError} from "../services/listener-purchases-api";
 import type {Purchase} from "../services/listener-purchases-contract";
 
+import {PurchasedAudioPlayer} from "./PurchasedAudioPlayer";
+
 const formatDate = new Intl.DateTimeFormat("fr-CF", {
   day:"numeric",month:"long",year:"numeric",timeZone:"Africa/Bangui",
 });
@@ -64,7 +66,8 @@ function PrivatePurchases() {
       {items.map(row => <li key={row.id} className="min-w-0 rounded-xl border border-white/10 p-4">
         <h2 className="break-words text-lg font-semibold">{row.title}</h2>
         <p className="text-sm opacity-80">{labels[row.releaseType]} · <time dateTime={row.acquiredAt}>{formatDate.format(new Date(row.acquiredAt))}</time></p>
-        <p className="mt-2 text-sm">Lecture pas encore activée</p>
+        {row.simulation&&<p className="mt-2 text-sm text-orange-300">Achat simulé · {row.simulatedAmount?.toLocaleString("fr-CF")} FCFA · débit réel 0 FCFA</p>}
+        {row.simulation?<PurchasedAudioPlayer purchaseId={row.id}/>:<p className="mt-2 text-sm">Lecture pas encore activée</p>}
       </li>)}
     </ul>}
     {next && problem === null && <button type="button" disabled={busy} onClick={() => void fetchPage(next)}
@@ -77,8 +80,8 @@ export function ListenerPurchasesPage() {
   return <main className="mx-auto max-w-4xl space-y-5 px-5 py-10">
     <Link href="/library" className="underline">Ma bibliothèque</Link>
     <h1 className="text-3xl font-bold">Mes achats</h1>
-    <p>Les achats sont liés à ton compte, pour une écoute personnelle dans KÖDÖRÖ MUSIC. Aucun fichier audio n’est exportable.</p>
-    <p className="text-sm opacity-80">Les ventes et la lecture ne sont pas encore activées.</p>
+    <p>Les achats sont liés à ton compte, pour une écoute personnelle dans KÖDÖRÖ MUSIC. Aucun bouton de téléchargement ou de partage n’est proposé.</p>
+    <p className="text-sm opacity-80">Les achats de test ne débitent aucun montant. Le lecteur privé est réservé aux achats simulés du catalogue local.</p>
     {account?.status==="authenticated" && account.profile?.userId ? <PrivatePurchases key={account.profile.userId}/> :
       account?.status==="loading" ? <p role="status">Vérification de la session…</p> :
       account?.status==="guest" ? <Link href="/login" className="underline">Connecte-toi pour voir tes achats</Link> :

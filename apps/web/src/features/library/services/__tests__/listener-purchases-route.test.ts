@@ -27,7 +27,7 @@ test("refuse un appel externe, anonyme ou à identité fournie",async()=>{
   expect(backend).not.toHaveBeenCalled();
 });
 test("retire les champs privés, interdit le cache et refuse un lecteur activé",async()=>{
-  const item={id:"aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",title:"EP privé",releaseType:"EP",acquiredAt:"2026-12-22T00:00:00.000Z"};
+  const item={id:"aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",title:"EP privé",releaseType:"EP",acquiredAt:"2026-12-22T00:00:00.000Z",simulation:false,simulatedAmount:null};
   const page={items:[item],nextCursor:null,playbackEnabled:false};
   backend.mockResolvedValueOnce(new Response(JSON.stringify({...page,items:[{...item,downloadUrl:"private",userId:"secret"}]})))
     .mockResolvedValueOnce(new Response(JSON.stringify({...page,playbackEnabled:true})));

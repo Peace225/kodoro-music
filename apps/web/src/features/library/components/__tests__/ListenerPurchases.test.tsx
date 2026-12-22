@@ -8,7 +8,7 @@ jest.mock("../../services/listener-purchases-api",()=>({loadPurchases:jest.fn()}
 const hook=useListenerAccount as jest.Mock;
 const load=loadPurchases as jest.MockedFunction<typeof loadPurchases>;
 const id="aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
-const preview:PurchasesPage={items:[{id,title:"Album privé",releaseType:"ALBUM",acquiredAt:"2026-12-22T00:00:00.000Z"}],
+const preview:PurchasesPage={items:[{id,title:"Album privé",releaseType:"ALBUM",acquiredAt:"2026-12-22T00:00:00.000Z",simulation:false,simulatedAmount:null}],
   nextCursor:null,playbackEnabled:false};
 beforeEach(()=>{hook.mockReset();load.mockReset();});
 

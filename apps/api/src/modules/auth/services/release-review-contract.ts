@@ -1,10 +1,12 @@
 export type ReviewStatus="DRAFT"|"PENDING"|"APPROVED_METADATA"|"CHANGES_REQUIRED"|"WITHDRAWN"|"STALE";
+export type AudioStatus="MISSING"|"PENDING"|"TECHNICAL_PASSED"|"TECHNICAL_FAILED"|"CORRECTION_REQUIRED"|"MANUAL_REVIEW";
+const audioStatus=(v:unknown):v is AudioStatus=>v==="MISSING"||v==="PENDING"||v==="TECHNICAL_PASSED"||v==="TECHNICAL_FAILED"||v==="CORRECTION_REQUIRED"||v==="MANUAL_REVIEW";
 export type RightBasis="ORIGINAL"|"LICENSE";
 export type Rights={basis:RightBasis;streaming:boolean;sale:boolean;reference:string};
 export type ReviewAction={action:"READ"|"SUBMIT"|"WITHDRAW";releaseId:string}|
  ({action:"DECLARE";releaseId:string;draftId:string}&Rights);
 export type ReviewSnapshot={releaseId:string;title:string;kind:"SINGLE"|"EP"|"ALBUM";status:ReviewStatus;note:string|null;
- tracks:{id:string;title:string;rights:Rights|null}[]};
+ tracks:{id:string;title:string;rights:Rights|null;audioStatus:AudioStatus}[]};
 const record=(x:unknown):x is Record<string,unknown>=>typeof x==="object"&&x!==null&&!Array.isArray(x);
 export const reviewId=(x:unknown):x is string=>typeof x==="string"&&/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(x);
 const keys=(x:Record<string,unknown>,...valid:string[])=>Object.keys(x).every(k=>valid.includes(k));
@@ -38,7 +40,9 @@ export function parseReviewSnapshot(x:unknown,releaseId:string):ReviewSnapshot|n
   if(seen.has(id))return null;
   const declared=record(t.rights)?rights(t.rights):null;
   if(t.rights!==null&&!declared)return null;
-  seen.add(id);tracks.push({id,title:t.title,rights:declared});
+  const state=t.audioStatus!==undefined?t.audioStatus:t.audio===null?"MISSING":record(t.audio)?t.audio.verdict??"PENDING":undefined;
+  if(!audioStatus(state))return null;
+  seen.add(id);tracks.push({id,title:t.title,rights:declared,audioStatus:state});
  }
  return {releaseId:x.releaseId.toLowerCase(),title:x.title,kind:x.kind,status:x.status as ReviewStatus,note:x.note,tracks};
 }

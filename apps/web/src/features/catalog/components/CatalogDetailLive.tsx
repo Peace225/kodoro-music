@@ -1,5 +1,7 @@
 "use client";
 
+import {PublicExcerptButton} from "./PublicExcerptButton";
+import {LocalTestPurchaseButton} from "./LocalTestPurchaseButton";
 import { useEffect, useState } from "react";
 
 import Link from "next/link";
@@ -200,6 +202,8 @@ function ReleaseContent({
 
           <div className="mt-3">
             <ListenerFavoriteButton kind="RELEASE" targetId={release.id} title={release.title} />
+            <LocalTestPurchaseButton releaseId={release.id}/>
+
           </div>
 
           <p className="mt-4 text-sm text-zinc-300">
@@ -265,6 +269,7 @@ function ReleaseContent({
                     size={16}
                   />
                 </Link>
+                <div className="px-4 pb-4"><PublicExcerptButton key={track.recording_id} recordingId={track.recording_id}/></div>
               </li>
             ))}
           </ol>
@@ -391,6 +396,7 @@ function RecordingContent({
         <div className="mt-3">
           <ListenerFavoriteButton kind="RECORDING" targetId={recording.id} title={recording.title} />
           <div className="mt-2"><AddToListenerPlaylist recordingId={recording.id} /></div>
+          <PublicExcerptButton key={recording.id} recordingId={recording.id}/>
         </div>
 
         <dl className="mt-6 space-y-3 text-sm">

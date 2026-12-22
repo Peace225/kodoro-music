@@ -118,6 +118,8 @@ model User {
   authConsents  AuthConsent[]
 
   listenerPurchaseAccess ListenerPurchaseAccess[]
+  staffSuspension StaffListenerSuspension?
+  staffModerationAudit StaffAccountAudit[]
 
   @@map("users")
 }
@@ -157,6 +159,7 @@ model Artist {
   @@index([stageName])
   @@index([countryCode])
   @@map("artists")
+  localCatalogPublications LocalCatalogPublication[]
 }
 
 model ArtistMember {
@@ -231,6 +234,7 @@ model Recording {
   historyEntries ListenerHistoryEntry[]
 
   @@map("recordings")
+  localCatalogSource LocalCatalogRecordingSource?
 }
 
 model RecordingArtist {
@@ -420,6 +424,8 @@ model ListenerProfile {
   artistStudioDrafts ArtistStudioDraft[]
 
   artistWorkspaceProfile ArtistWorkspaceProfile?
+  artistMobileMoneyDraft ArtistMobileMoneyDraft?
+  artistSaleReceipts ArtistSaleReceipt[]
   artistReleasePlans ArtistReleasePlan[]
 
   @@map("listener_profiles")
@@ -1055,6 +1061,7 @@ model Release {
   @@index([status, releaseDate])
   @@index([title])
   @@map("releases")
+  localCatalogPublication LocalCatalogPublication?
 }
 
 model ReleaseTrack {
@@ -1112,6 +1119,7 @@ model MusicProduct {
   listenerPurchaseAccess ListenerPurchaseAccess[]
 
   @@map("music_products")
+  localTestOffer LocalPurchaseOffer?
 }
 
 model MusicPrice {
@@ -1308,8 +1316,13 @@ model ArtistReleasePlan {
   review ArtistReleaseReview?
 
   commerce ArtistReleaseCommerce?
+  promotionRequests ArtistPromotionRequest[]
+  editorialPreparations ArtistEditorialPreparation[]
 
   @@map("artist_release_plans")
+  staffPromotionAudit StaffPromotionAudit[]
+  staffReleaseDecisions ArtistStaffReleaseDecision[]
+  staffPublicationAudit ArtistStaffPublicationAudit[]
 }
 
 model ArtistReleasePlanTrack {
@@ -1363,7 +1376,7 @@ model ArtistReleaseCommerce {
   releaseId String   @id @db.Uuid
   mode      String   @db.VarChar(4)
   amount    Int?
-  currency  String   @default("XOF") @db.Char(3)
+  currency  String   @default("XAF") @db.Char(3)
   updatedAt DateTime @default(now()) @db.Timestamptz(3)
 
   release ArtistReleasePlan @relation(fields: [releaseId], references: [id], onDelete: Cascade)
@@ -1382,9 +1395,394 @@ model ListenerPurchaseAccess {
 
   user    User         @relation(fields: [userId], references: [id], onDelete: Cascade)
   product MusicProduct @relation(fields: [productId], references: [id], onDelete: Restrict)
+  artistSaleReceipt ArtistSaleReceipt?
 
   // PostgreSQL enforces one active access per user and product via a partial index.
   @@index([userId, acquiredAt(sort: Desc), id(sort: Desc)], map: "listener_purchase_access_user_page_idx")
   @@index([productId], map: "listener_purchase_access_productId_idx")
   @@map("listener_purchase_access")
+  simulatedPurchase LocalSimulatedPurchase?
+}
+
+model ArtistMobileMoneyDraft {
+  userId          String   @id @db.Uuid
+  version         String   @unique @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  provider        String   @db.VarChar(20)
+  phoneE164       String   @db.VarChar(12)
+  status          String   @default("UNVERIFIED") @db.VarChar(10)
+  ownerAttestedAt DateTime @default(now()) @db.Timestamptz(3)
+
+  artist ListenerProfile @relation(fields: [userId], references: [userId], onDelete: Cascade)
+
+  @@map("artist_mobile_money_drafts")
+}
+
+model ArtistSaleReceipt {
+  id               String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  saleReference    String   @unique @db.Uuid
+  artistUserId     String?  @db.Uuid
+  purchaseAccessId String?  @unique @db.Uuid
+  title            String   @db.VarChar(250)
+  releaseType      ReleaseType
+  currency         String   @default("XAF") @db.Char(3)
+  gross            Int
+  fee              Int
+  tax              Int
+  commission       Int
+  artistNet        Int
+  confirmedAt      DateTime @db.Timestamptz(3)
+  settledAt        DateTime? @db.Timestamptz(3)
+  reversedAt       DateTime? @db.Timestamptz(3)
+
+  artist         ListenerProfile? @relation(fields: [artistUserId], references: [userId], onDelete: SetNull)
+  purchaseAccess ListenerPurchaseAccess? @relation(fields: [purchaseAccessId], references: [id], onDelete: SetNull)
+
+  @@index([artistUserId, confirmedAt(sort: Desc), id(sort: Desc)], map: "artist_sale_receipts_artist_time_idx")
+  @@map("artist_sale_receipts")
+}
+
+model ArtistPromotionRequest {
+  id           String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  releaseId    String    @db.Uuid
+  userId       String    @db.Uuid
+  service      String    @db.VarChar(24)
+  amount       Int
+  durationDays Int?
+  currency     String    @default("XAF") @db.Char(3)
+  status       String    @default("REQUESTED") @db.VarChar(9)
+  requestedAt  DateTime  @default(now()) @db.Timestamptz(3)
+  cancelledAt  DateTime? @db.Timestamptz(3)
+
+  release ArtistReleasePlan @relation(fields: [releaseId, userId], references: [id, userId], onDelete: Cascade)
+  review ArtistPromotionReview?
+  tariffRevision String @db.Uuid
+  tariff ArtistServiceTariffVersion @relation(fields:[service,tariffRevision,amount],references:[service,id,amount],onDelete:Restrict)
+  staffAudit StaffPromotionAudit[]
+
+  // PostgreSQL partial index guarantees one active request per service and release.
+  @@index([userId, requestedAt(sort: Desc)], map: "artist_promotion_requests_user_idx")
+  @@map("artist_promotion_requests")
+}
+
+model ArtistPromotionReview {
+  requestId String   @id @db.Uuid
+  decision  String   @db.VarChar(8)
+  note      String?  @db.VarChar(500)
+  decidedAt DateTime @default(now()) @db.Timestamptz(3)
+
+  request ArtistPromotionRequest @relation(fields: [requestId], references: [id], onDelete: Cascade)
+
+  @@map("artist_promotion_reviews")
+}
+
+model ArtistEditorialPreparation {
+  releaseId        String    @db.Uuid
+  kind             String    @db.VarChar(20)
+  status           String    @db.VarChar(9)
+  authorizationRef String    @db.VarChar(160)
+  reviewSnapshot   Json?     @db.JsonB
+  preparedAt       DateTime  @default(now()) @db.Timestamptz(3)
+  withdrawnAt      DateTime? @db.Timestamptz(3)
+
+  release ArtistReleasePlan @relation(fields: [releaseId], references: [id], onDelete: Cascade)
+
+  @@id([releaseId, kind])
+  @@map("artist_editorial_preparations")
+}
+
+model StaffLocalIdentity {
+  id            String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  label         String   @unique @db.VarChar(50)
+  accessHash    String   @unique @db.Char(64)
+  accessVersion String   @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  enabled       Boolean  @default(true)
+  createdAt     DateTime @default(now()) @db.Timestamptz(3)
+
+  role String @default("UNASSIGNED") @db.VarChar(24)
+  sessions StaffLocalSession[]
+  roleChanges StaffLocalRoleAudit[] @relation("StaffAuditActor")
+  roleTargets StaffLocalRoleAudit[] @relation("StaffAuditTarget")
+  officialTracks OfficialCatalogTrack[]
+  officialUploads OfficialCatalogAudio[]
+  officialAudit OfficialCatalogAudit[]
+  listenerSuspensions StaffListenerSuspension[]
+  accountAudit StaffAccountAudit[]
+  officialReviews OfficialCatalogReview[]
+  tariffVersions ArtistServiceTariffVersion[]
+  promotionAudit StaffPromotionAudit[]
+  artistReleaseDecisions ArtistStaffReleaseDecision[]
+  artistPublicationAudit ArtistStaffPublicationAudit[]
+
+  @@map("staff_local_identities")
+  localCatalogPublications LocalCatalogPublication[] @relation("LocalPublisher")
+  withdrawnLocalPublications LocalCatalogPublication[] @relation("LocalWithdrawer")
+  localPurchaseOffers LocalPurchaseOffer[]
+  previewPermissions LocalPreviewPermission[]
+}
+
+model StaffLocalSession {
+  tokenHash     String   @id @db.Char(64)
+  staffId       String   @db.Uuid
+  accessVersion String   @db.Uuid
+  createdAt     DateTime @default(now()) @db.Timestamptz(3)
+  expiresAt     DateTime @db.Timestamptz(3)
+  revokedAt     DateTime? @db.Timestamptz(3)
+
+  staff StaffLocalIdentity @relation(fields: [staffId], references: [id], onDelete: Cascade)
+
+  @@index([staffId, expiresAt], map:"staff_local_sessions_staff_expiry_idx")
+  @@map("staff_local_sessions")
+}
+
+model StaffLocalRoleAudit {
+ id String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+ actorId String @db.Uuid
+ targetId String @db.Uuid
+ action String @db.VarChar(16)
+ oldRole String? @db.VarChar(24)
+ newRole String @db.VarChar(24)
+ createdAt DateTime @default(now()) @db.Timestamptz(3)
+ actor StaffLocalIdentity @relation("StaffAuditActor", fields:[actorId], references:[id], onDelete:Restrict)
+ target StaffLocalIdentity @relation("StaffAuditTarget", fields:[targetId], references:[id], onDelete:Restrict)
+ @@map("staff_local_role_audit")
+}
+
+model OfficialCatalogTrack {
+ id String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+ title String @db.VarChar(160)
+ artistCredit String @db.VarChar(120)
+ rightsHolder String @db.VarChar(160)
+ authorizationRef String @db.VarChar(160)
+ createdByStaffId String @db.Uuid
+ status String @default("DRAFT") @db.VarChar(20)
+ featured Boolean @default(false)
+ createdAt DateTime @default(now()) @db.Timestamptz(3)
+ updatedAt DateTime @default(now()) @db.Timestamptz(3)
+ creator StaffLocalIdentity @relation(fields:[createdByStaffId], references:[id],onDelete:Restrict)
+ audio OfficialCatalogAudio?
+ audit OfficialCatalogAudit[]
+ submissionVersion String? @db.Uuid
+ reviews OfficialCatalogReview[]
+ @@map("official_catalog_tracks")
+}
+model OfficialCatalogAudio {
+ trackId String @id @db.Uuid
+ uploadedByStaffId String @db.Uuid
+ format String @db.VarChar(4)
+ sizeBytes Int
+ sha256 String @db.Char(64)
+ content Bytes
+ uploadedAt DateTime @default(now()) @db.Timestamptz(3)
+ track OfficialCatalogTrack @relation(fields:[trackId],references:[id],onDelete:Restrict)
+ uploader StaffLocalIdentity @relation(fields:[uploadedByStaffId],references:[id],onDelete:Restrict)
+ assetVersion String @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+ quality OfficialAudioQuality?
+ @@unique([trackId,assetVersion],map:"official_audio_track_version_key")
+ @@map("official_catalog_audio")
+}
+model OfficialCatalogAudit {
+ id String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+ trackId String @db.Uuid
+ staffId String @db.Uuid
+ action String @db.VarChar(20)
+ createdAt DateTime @default(now()) @db.Timestamptz(3)
+ track OfficialCatalogTrack @relation(fields:[trackId],references:[id],onDelete:Restrict)
+ staff StaffLocalIdentity @relation(fields:[staffId],references:[id],onDelete:Restrict)
+ @@map("official_catalog_audit")
+}
+
+model OfficialAudioQuality {
+ trackId String @id @db.Uuid
+ assetVersion String @db.Uuid
+ fileSha256 String @db.Char(64)
+ policyVersion String @db.VarChar(40)
+ verdict String @db.VarChar(24)
+ report Json @db.JsonB
+ analyzedAt DateTime @default(now()) @db.Timestamptz(3)
+ audio OfficialCatalogAudio @relation(fields:[trackId,assetVersion],references:[trackId,assetVersion],onDelete:Cascade)
+ @@unique([trackId,assetVersion],map:"official_audio_quality_track_version_key")
+ @@map("official_audio_quality")
+}
+
+model StaffListenerSuspension {
+ userId String @id @db.Uuid
+ staffId String @db.Uuid
+ reason String @db.VarChar(24)
+ createdAt DateTime @default(now()) @db.Timestamptz(3)
+ user User @relation(fields:[userId],references:[id],onDelete:Cascade)
+ staff StaffLocalIdentity @relation(fields:[staffId],references:[id],onDelete:Restrict)
+ @@map("staff_listener_suspensions")
+}
+model StaffAccountAudit {
+ id String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+ userId String? @db.Uuid
+ staffId String @db.Uuid
+ action String @db.VarChar(24)
+ reason String @db.VarChar(24)
+ createdAt DateTime @default(now()) @db.Timestamptz(3)
+ user User? @relation(fields:[userId],references:[id],onDelete:SetNull)
+ staff StaffLocalIdentity @relation(fields:[staffId],references:[id],onDelete:Restrict)
+ @@map("staff_account_audit")
+}
+
+model OfficialCatalogReview {
+ trackId String @db.Uuid
+ submissionVersion String @db.Uuid
+ assetVersion String @db.Uuid
+ fileSha256 String @db.Char(64)
+ analysisAt DateTime @db.Timestamptz(3)
+ reviewerStaffId String @db.Uuid
+ decision String @db.VarChar(12)
+ reason String @db.VarChar(32)
+ listened Boolean
+ rightsVerified Boolean
+ reviewedAt DateTime @default(now()) @db.Timestamptz(3)
+ track OfficialCatalogTrack @relation(fields:[trackId],references:[id],onDelete:Restrict)
+ reviewer StaffLocalIdentity @relation(fields:[reviewerStaffId],references:[id],onDelete:Restrict)
+ @@id([trackId,submissionVersion])
+ @@map("official_catalog_reviews")
+}
+
+model ArtistServiceTariffVersion {
+ id String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+ service String @db.VarChar(24)
+ amount Int
+ durationDays Int?
+ staffId String? @db.Uuid
+ createdAt DateTime @default(now()) @db.Timestamptz(3)
+ staff StaffLocalIdentity? @relation(fields:[staffId],references:[id],onDelete:Restrict)
+ current ArtistServiceTariff[]
+ requests ArtistPromotionRequest[]
+ @@unique([service,id],map:"artist_tariff_version_service_key")
+ @@unique([service,id,amount],map:"artist_tariff_version_quote_key")
+ @@map("artist_service_tariff_versions")
+}
+model ArtistServiceTariff {
+ service String @id @db.VarChar(24)
+ revision String @db.Uuid
+ version ArtistServiceTariffVersion @relation(fields:[service,revision],references:[service,id],onDelete:Restrict)
+ @@map("artist_service_tariffs")
+}
+
+model StaffPromotionAudit {
+ id String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+ releaseId String? @db.Uuid
+ requestId String? @db.Uuid
+ staffId String @db.Uuid
+ action String @db.VarChar(24)
+ createdAt DateTime @default(now()) @db.Timestamptz(3)
+ release ArtistReleasePlan? @relation(fields:[releaseId],references:[id],onDelete:SetNull)
+ request ArtistPromotionRequest? @relation(fields:[requestId],references:[id],onDelete:SetNull)
+ staff StaffLocalIdentity @relation(fields:[staffId],references:[id],onDelete:Restrict)
+ @@map("staff_promotion_audit")
+}
+
+model ArtistStaffReleaseDecision {
+ submissionId String @id @db.Uuid
+ releaseId String? @db.Uuid
+ staffId String @db.Uuid
+ snapshotHash String @db.Char(64)
+ decision String @db.VarChar(24)
+ listened Boolean
+ rightsVerified Boolean
+ createdAt DateTime @default(now()) @db.Timestamptz(3)
+ release ArtistReleasePlan? @relation(fields:[releaseId],references:[id],onDelete:SetNull)
+ staff StaffLocalIdentity @relation(fields:[staffId],references:[id],onDelete:Restrict)
+ @@map("artist_staff_release_decisions")
+}
+model ArtistStaffPublicationAudit {
+ id String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+ releaseId String? @db.Uuid
+ submissionId String? @db.Uuid
+ staffId String @db.Uuid
+ action String @db.VarChar(16)
+ createdAt DateTime @default(now()) @db.Timestamptz(3)
+ release ArtistReleasePlan? @relation(fields:[releaseId],references:[id],onDelete:SetNull)
+ staff StaffLocalIdentity @relation(fields:[staffId],references:[id],onDelete:Restrict)
+ @@map("artist_staff_publication_audit")
+}
+
+model LocalCatalogPublication {
+ id String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+ sourceKind String @db.VarChar(16)
+ sourceId String @db.Uuid
+ sourceRevision String @db.Uuid
+ sourceHash String @db.Char(64)
+ releaseId String @unique @db.Uuid
+ artistId String @db.Uuid
+ publisher String @db.VarChar(160)
+ status String @default("ACTIVE") @db.VarChar(12)
+ staffId String @db.Uuid
+ publishedAt DateTime @default(now()) @db.Timestamptz(3)
+ withdrawnAt DateTime? @db.Timestamptz(3)
+ withdrawnBy String? @db.Uuid
+ release Release @relation(fields:[releaseId],references:[id],onDelete:Restrict)
+ artist Artist @relation(fields:[artistId],references:[id],onDelete:Restrict)
+ staff StaffLocalIdentity @relation("LocalPublisher",fields:[staffId],references:[id],onDelete:Restrict)
+ withdrawer StaffLocalIdentity? @relation("LocalWithdrawer",fields:[withdrawnBy],references:[id],onDelete:Restrict)
+ recordings LocalCatalogRecordingSource[]
+ @@map("local_catalog_publications")
+  localPurchaseOffer LocalPurchaseOffer?
+  previewPermission LocalPreviewPermission?
+  simulatedPurchases LocalSimulatedPurchase[]
+}
+model LocalCatalogRecordingSource {
+ recordingId String @id @db.Uuid
+ publicationId String @db.Uuid
+ sourceTrackId String @db.Uuid
+ assetVersion String @db.Uuid
+ fileSha256 String @db.Char(64)
+ recording Recording @relation(fields:[recordingId],references:[id],onDelete:Restrict)
+ publication LocalCatalogPublication @relation(fields:[publicationId],references:[id],onDelete:Restrict)
+ previewAsset LocalPublicPreviewAsset?
+ @@unique([publicationId,sourceTrackId])
+ @@map("local_catalog_recording_sources")
+}
+
+model LocalPurchaseOffer {
+ publicationId String @id @db.Uuid
+ productId String @unique @db.Uuid
+ amount Int
+ currency String @default("XAF") @db.Char(3)
+ enabled Boolean @default(true)
+ staffId String @db.Uuid
+ attestedAt DateTime @default(now()) @db.Timestamptz(3)
+ publication LocalCatalogPublication @relation(fields:[publicationId],references:[id],onDelete:Restrict)
+ product MusicProduct @relation(fields:[productId],references:[id],onDelete:Restrict)
+ staff StaffLocalIdentity @relation(fields:[staffId],references:[id],onDelete:Restrict)
+ @@map("local_purchase_offers")
+}
+model LocalSimulatedPurchase {
+ purchaseAccessId String @id @db.Uuid
+ publicationId String @db.Uuid
+ simulatedAmount Int
+ chargedAmount Int @default(0)
+ currency String @default("XAF") @db.Char(3)
+ createdAt DateTime @default(now()) @db.Timestamptz(3)
+ access ListenerPurchaseAccess @relation(fields:[purchaseAccessId],references:[id],onDelete:Cascade)
+ publication LocalCatalogPublication @relation(fields:[publicationId],references:[id],onDelete:Restrict)
+ @@map("local_simulated_purchases")
+}
+
+model LocalPreviewPermission {
+ publicationId String @id @db.Uuid
+ revision String @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+ enabled Boolean @default(true)
+ rightsReference String @db.VarChar(160)
+ staffId String @db.Uuid
+ updatedAt DateTime @default(now()) @db.Timestamptz(3)
+ publication LocalCatalogPublication @relation(fields:[publicationId],references:[id],onDelete:Restrict)
+ staff StaffLocalIdentity @relation(fields:[staffId],references:[id],onDelete:Restrict)
+ @@map("local_preview_permissions")
+}
+model LocalPublicPreviewAsset {
+ recordingId String @id @db.Uuid
+ permissionRevision String @db.Uuid
+ assetVersion String @db.Uuid
+ fileSha256 String @db.Char(64)
+ durationMs Int
+ content Bytes
+ createdAt DateTime @default(now()) @db.Timestamptz(3)
+ recordingSource LocalCatalogRecordingSource @relation(fields:[recordingId],references:[recordingId],onDelete:Restrict)
+ @@map("local_public_preview_assets")
 }

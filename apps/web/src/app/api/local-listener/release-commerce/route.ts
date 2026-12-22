@@ -1,6 +1,6 @@
 import {NextRequest} from "next/server";
 import {BodyTooLarge,boundedBody,mappedStatus,profileContext,profileFailure,profileJson} from "../profile/_shared";
-import {parseCommerceAction,parseCommerceSnapshot} from "../../../../features/artist-studio/services/release-commerce-contract";
+import {parseCommerceAction,parseCommerceSnapshot,matchesCommerceAction} from "../../../../features/artist-studio/services/release-commerce-contract";
 export const runtime="nodejs";
 export const dynamic="force-dynamic";
 export async function POST(request:NextRequest){
@@ -20,6 +20,6 @@ export async function POST(request:NextRequest){
   });
  }catch{return profileFailure(503);}
  if(!res.ok)return profileFailure(mappedStatus(res.status));
- try{const snapshot=parseCommerceSnapshot(await res.json(),action.releaseId);return snapshot?profileJson(snapshot):profileFailure(502);}
+ try{const snapshot=parseCommerceSnapshot(await res.json(),action.releaseId);return snapshot&&matchesCommerceAction(snapshot,action)?profileJson(snapshot):profileFailure(502);}
  catch{return profileFailure(502);}
 }

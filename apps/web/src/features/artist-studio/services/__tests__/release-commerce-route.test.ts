@@ -16,7 +16,7 @@ test("rejects cross-origin and any client request to activate sales",async()=>{
  expect(testBackend).not.toHaveBeenCalled();
 });
 test("sanitizes the plan and refuses backend responses that enable sales",async()=>{
- const state={releaseId,title:"EP privé",trackCount:0,mode:"NONE",amount:null,currency:"XOF",
+ const state={releaseId,title:"EP privé",trackCount:0,mode:"NONE",amount:null,currency:"XAF",releaseType:"EP",recommendedAmount:1000,priceNeedsConfirmation:false,
   metadataReviewed:false,saleRightsDeclared:false,audioDeposited:false,audioChecked:false,salesEnabled:false};
  testBackend.mockResolvedValueOnce(new Response(JSON.stringify({...state,bank:"must not be sent"})))
   .mockResolvedValueOnce(new Response(JSON.stringify({...state,salesEnabled:true})));

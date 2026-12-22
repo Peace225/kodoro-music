@@ -46,15 +46,49 @@ import { ReleaseCommerceController } from "./release-commerce.controller";
 import { ReleaseCommerceService } from "./services/release-commerce.service";
 import { ListenerPurchasesController } from "./listener-purchases.controller";
 import { ListenerPurchasesService } from "./services/listener-purchases.service";
+import { ArtistMobileMoneyController } from "./artist-mobile-money.controller";
+import { ArtistMobileMoneyService } from "./services/artist-mobile-money.service";
+import { ArtistRevenueController } from "./artist-revenue.controller";
+import { ArtistRevenueService } from "./services/artist-revenue.service";
+import { ArtistPromotionController } from "./artist-promotion.controller";
+import { ArtistPromotionService } from "./services/artist-promotion.service";
+import { LocalOfferController } from "./local-offer.controller";
+import { LocalOfferService } from "./services/local-offer.service";
+import { LocalTestPurchaseController } from "./local-test-purchase.controller";
+import { LocalTestPurchaseService } from "./services/local-test-purchase.service";
+import { LocalPublicationController } from "./local-publication.controller";
+import { LocalPublicationService } from "./services/local-publication.service";
+import { StaffReleaseController } from "./staff-release.controller";
+import { StaffReleaseService } from "./services/staff-release.service";
+import { StaffArtistPreviewController } from "./staff-artist-preview.controller";
+import { StaffArtistPreviewService } from "./services/staff-artist-preview.service";
+import { StaffPromotionController } from "./staff-promotion.controller";
+import { StaffPromotionService } from "./services/staff-promotion.service";
+import { StaffAccountsController } from "./staff-accounts.controller";
+import { StaffAccountsService } from "./services/staff-accounts.service";
+import { OfficialPreviewController } from "./official-preview.controller";
+import { OfficialPreviewService } from "./services/official-preview.service";
+import { OfficialCatalogController } from "./official-catalog.controller";
+import { OfficialCatalogService } from "./services/official-catalog.service";
+import { LocalStaffController } from "./local-staff.controller";
+import { LocalStaffService } from "./services/local-staff.service";
 import { ListenerExpressService } from "./services/listener-express.service";
 import { OtpCryptoService } from "./services/otp-crypto.service";
 import { SmsDeliveryService, DisabledSmsDeliveryService } from "./services/sms-delivery.service";
 import { RegistrationOtpService } from "./services/registration-otp.service";
 import { PhoneRegistrationService } from "./services/phone-registration.service";
 
+import {PurchasedAudioController} from "./purchased-audio.controller";
+import {PurchasedAudioService} from "./services/purchased-audio.service";
+
+import {LocalPreviewPermissionController} from "./local-preview-permission.controller";
+import {LocalPreviewPermissionService} from "./services/local-preview-permission.service";
+import {LocalPublicPreviewController} from "./local-public-preview.controller";
+import {LocalPublicPreviewService} from "./services/local-public-preview.service";
+
 @Module({
   imports: [DatabaseModule, ThrottlerModule.forRoot([{ ttl: 60_000, limit: 20 }])],
-  controllers: [PhoneRegistrationController, ListenerExpressController, ListenerProfileController, ListenerSettingsController, ListenerFavoritesController, ListenerPlaylistsController, ListenerHistoryController, ArtistAccessController, ArtistDraftsController, ArtistAudioController, ArtistPreviewController, ArtistAccountController, ReleaseReviewController, ReleaseCommerceController, ListenerPurchasesController],
+  controllers: [PhoneRegistrationController, ListenerExpressController, ListenerProfileController, ListenerSettingsController, ListenerFavoritesController, ListenerPlaylistsController, ListenerHistoryController, ArtistAccessController, ArtistDraftsController, ArtistAudioController, ArtistPreviewController, ArtistAccountController, ReleaseReviewController, ReleaseCommerceController, ListenerPurchasesController, ArtistMobileMoneyController, ArtistRevenueController, ArtistPromotionController, LocalStaffController, OfficialCatalogController, StaffAccountsController, OfficialPreviewController, StaffPromotionController, StaffReleaseController, StaffArtistPreviewController, LocalPublicationController, LocalOfferController, LocalTestPurchaseController, PurchasedAudioController, LocalPreviewPermissionController, LocalPublicPreviewController],
 
   providers: [
     PasswordService,
@@ -78,7 +112,23 @@ import { PhoneRegistrationService } from "./services/phone-registration.service"
     ArtistAccountService,
     ReleaseReviewService,
     ReleaseCommerceService,
-    ListenerPurchasesService
+    ListenerPurchasesService,
+    ArtistMobileMoneyService,
+    ArtistRevenueService,
+    ArtistPromotionService,
+    LocalStaffService,
+    OfficialCatalogService,
+    StaffAccountsService,
+    OfficialPreviewService,
+    StaffPromotionService,
+    StaffReleaseService,
+    StaffArtistPreviewService,
+    LocalPublicationService,
+    LocalOfferService,
+    LocalTestPurchaseService,
+    PurchasedAudioService,
+    LocalPreviewPermissionService,
+    LocalPublicPreviewService
   ],
 
   exports: [

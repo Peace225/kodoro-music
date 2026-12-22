@@ -9,7 +9,7 @@ import type {ReviewAction,ReviewSnapshot,RightBasis} from "../services/release-r
 const btn="rounded-full border border-current px-4 py-2 text-sm disabled:opacity-50";
 const field="rounded-xl border border-current bg-[#1b1b21] px-3 py-2 text-white";
 const labels={
- DRAFT:"À préparer",PENDING:"En attente de revue",APPROVED_METADATA:"Dossier validé",
+ DRAFT:"À préparer",PENDING:"En attente de revue",APPROVED_METADATA:"Dossier contrôlé et validé",
  CHANGES_REQUIRED:"Corrections demandées",WITHDRAWN:"Dossier retiré",STALE:"Modifié : à soumettre de nouveau",
 } as const;
 
@@ -27,6 +27,7 @@ function TrackRightsForm({track,releaseId,busy,onSave}:{
  }}>
   <h3 className="font-semibold">{track.title}</h3>
   <p className="text-sm">{track.rights?"Déclaration enregistrée":"Déclaration manquante"}</p>
+  <p className="text-sm">{track.audioStatus==="TECHNICAL_PASSED"?"Audio techniquement conforme":"Audio à déposer ou à faire analyser avant revue"}</p>
   <label className="grid gap-2">Base de la déclaration
    <select className={field} value={basis} disabled={busy} required onChange={e=>setBasis(e.target.value as RightBasis|"")}>
     <option value="">Choisir</option><option value="ORIGINAL">Œuvre et master sous mon contrôle</option>
@@ -68,7 +69,7 @@ function ReviewForm({releaseId}:{releaseId:string}){
    const status=e instanceof ReleaseReviewApiError?e.status:0;
    setCode(status);
    if(status===401||status===403||status===404)setView(null);
-   setProblem(status===409?"Complète les droits des pistes ou applique les corrections demandées avant de renvoyer."
+   setProblem(status===409?"Complète les droits et le contrôle audio, ou applique les corrections demandées avant de renvoyer."
      :status===400?"Vérifie la déclaration.":"Impossible de confirmer l’opération. Recharge la page avant de réessayer.");
   }finally{
    if(active.current===controller)active.current=null;
@@ -83,6 +84,7 @@ function ReviewForm({releaseId}:{releaseId:string}){
    :<p role="status">Chargement du dossier…</p>;
  const declared=view.tracks.length>0&&view.tracks.every(t=>t.rights!==null);
  const common=declared&&(view.tracks.every(t=>t.rights?.streaming)||view.tracks.every(t=>t.rights?.sale));
+ const audioReady=view.tracks.length>0&&view.tracks.every(t=>t.audioStatus==="TECHNICAL_PASSED");
  const reviewActive=!["DRAFT","WITHDRAWN"].includes(view.status);
  return <div className="space-y-5">
   <section className="space-y-2">
@@ -91,12 +93,13 @@ function ReviewForm({releaseId}:{releaseId:string}){
    {view.note&&<p className="whitespace-pre-wrap">Note de revue : {view.note}</p>}
   </section>
   {notice&&<p role="status">{notice}</p>}{problem&&<p role="alert">{problem}</p>}
-  {view.tracks.length===0?<p>Ajoute d’abord une piste au projet. Aucun fichier audio n’est demandé pour préparer le dossier.</p>
+  {view.tracks.length===0?<p>Ajoute d’abord une piste au projet. L’audio devra être contrôlé avant la soumission.</p>
     :view.tracks.map(track=><TrackRightsForm key={track.id+JSON.stringify(track.rights)} track={track} releaseId={releaseId} busy={busy}
       onSave={action=>void run(action,"Déclaration enregistrée.")}/>)}
+  {!audioReady&&view.tracks.length>0&&<p>Chaque piste doit réussir le contrôle audio avant la revue.</p>}
   {declared&&!common&&<p>Choisis au moins un usage autorisé commun à toutes les pistes de la sortie.</p>}
   <div className="space-y-3">
-   <button className={btn} type="button" disabled={busy||!common||view.status==="PENDING"||view.status==="APPROVED_METADATA"||view.status==="CHANGES_REQUIRED"}
+   <button className={btn} type="button" disabled={busy||!common||!audioReady||view.status==="PENDING"||view.status==="APPROVED_METADATA"||view.status==="CHANGES_REQUIRED"}
      onClick={()=>void run({action:"SUBMIT",releaseId},"Dossier envoyé pour revue.")}>Soumettre le dossier</button>
    {reviewActive&&(confirm?<div role="group" aria-label="Confirmer le retrait du dossier" className="flex gap-2">
     <button type="button" className={btn} disabled={busy} onClick={()=>void run({action:"WITHDRAW",releaseId},"Dossier retiré de la revue.")}>Confirmer le retrait</button>

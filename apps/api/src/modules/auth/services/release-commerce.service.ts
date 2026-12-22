@@ -2,7 +2,7 @@ import {BadRequestException,ForbiddenException,Injectable,NotFoundException,Serv
 import {createHash} from "node:crypto";
 import {DatabaseService} from "../../../database/database.service";
 import {SmsDeliveryService} from "./sms-delivery.service";
-import {parseCommerceAction,parseCommerceSnapshot} from "./release-commerce-contract";
+import {parseCommerceAction,parseCommerceSnapshot,matchesCommerceAction} from "./release-commerce-contract";
 const offline=()=>new ServiceUnavailableException("Private commerce plan unavailable");
 
 @Injectable()
@@ -28,7 +28,7 @@ export class ReleaseCommerceService{
    case "FORBIDDEN":throw new ForbiddenException("Artist approval required");
    case "INVALID":throw new BadRequestException("Invalid commerce plan request");
    case "NOT_FOUND":throw new NotFoundException("Release plan not found");
-   case "OK":{const result=parseCommerceSnapshot(row.payload,action.releaseId);if(result)return result;throw offline();}
+   case "OK":{const result=parseCommerceSnapshot(row.payload,action.releaseId);if(result&&matchesCommerceAction(result,action))return result;throw offline();}
    default:throw offline();
   }
  }

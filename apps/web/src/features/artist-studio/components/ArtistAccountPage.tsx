@@ -84,6 +84,12 @@ function ArtistWorkspaceForm(){
     <button className={btn} type="submit" disabled={busy||biography===snapshot.biography}>Enregistrer la biographie</button>
    </form>
   </section>
+  <section aria-labelledby="artist-payment-destination" className="space-y-3 rounded-xl border border-current p-4">
+   <h2 id="artist-payment-destination" className="text-xl font-semibold">Compte de versement</h2>
+   <div className="flex flex-wrap gap-4"><Link href="/artist-studio/workspace/mobile-money" className="underline">Configurer Mobile Money</Link>
+   <Link href="/artist-studio/workspace/revenues" className="underline">Mes revenus artiste</Link></div>
+   <p>Préparation privée et facultative. Aucun versement n’est activé.</p>
+  </section>
   <section aria-labelledby="artist-workspace-releases" className="space-y-4 rounded-xl border border-current p-4">
    <h2 id="artist-workspace-releases" className="text-xl font-semibold">Sorties en préparation</h2>
    <p>Enregistre un single, un EP ou un album. Tu peux organiser les pistes sans avoir déposé de fichier audio.</p>
@@ -92,6 +98,7 @@ function ArtistWorkspaceForm(){
      <span>{plan.title} · {types[plan.kind]} · {plan.trackIds.length} piste(s)</span>
      <Link className="underline" href={"/artist-studio/workspace/reviews/"+encodeURIComponent(plan.id)}>Droits et revue</Link>
      <Link className="underline" href={"/artist-studio/workspace/commerce/"+encodeURIComponent(plan.id)}>Prix et préparation</Link>
+     <Link className="underline" href={"/artist-studio/workspace/promotion/"+encodeURIComponent(plan.id)}>Promotion</Link>
      <button type="button" disabled={busy} className={btn} onClick={()=>{fill(plan);setRemove(null);}}>Modifier {plan.title}</button>
      {remove===plan.id?<div role="group" aria-label={"Confirmer le retrait de "+plan.title} className="flex gap-2">
       <button type="button" className={btn} disabled={busy} onClick={()=>void run({action:"REMOVE_RELEASE",id:plan.id},"Projet retiré. Les pistes ont été conservées.")}>Confirmer</button>
