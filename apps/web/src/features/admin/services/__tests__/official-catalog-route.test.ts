@@ -25,3 +25,11 @@ test("preflight rejects disallowed audio without forwarding bytes",async()=>{
  expect(backend).toHaveBeenCalledTimes(1);
  expect(JSON.parse(backend.mock.calls[0][1].body)).toEqual({action:"UPLOAD_CHECK",trackId:id});
 });
+test("discard requires confirmation and only accepts the catalogue with the draft removed",async()=>{
+ expect((await POST(json({action:"DISCARD",trackId:id}))).status).toBe(400);
+ expect(backend).not.toHaveBeenCalled();
+ const action={action:"DISCARD",trackId:id,confirm:"SUPPRIMER-BROUILLON"};
+ backend.mockResolvedValueOnce(new Response(JSON.stringify(report)));
+ expect((await POST(json(action))).status).toBe(200);
+ expect(JSON.parse(backend.mock.calls[0][1].body)).toEqual(action);
+});

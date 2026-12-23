@@ -1,0 +1,44 @@
+.progress{border:1px solid #363139;border-radius:17px;padding:18px;background:linear-gradient(135deg,#211913 0%,#17181c 65%);color:#f4f4f6;display:grid;gap:15px}
+.progressHeading{display:flex;align-items:flex-start;gap:12px}
+.progressHeading>div{flex:1;min-width:0}
+.progressHeading strong{font-size:15px;letter-spacing:.01em}
+.progressHeading p,.hint{font-size:12px;color:#b4b2b8;margin:6px 0 0;line-height:1.55}
+.progressIcon{width:41px;height:41px;display:grid;place-items:center;border:1px solid #814d32;border-radius:13px;background:#3b261c;color:#ffa772;flex-shrink:0}
+.progressBadge{font-size:10px;color:#ffc091;white-space:nowrap;padding:6px 9px;border:1px solid #75503a;border-radius:999px}
+.progressBadge[data-done=true]{color:#9de4bd;border-color:#315943;background:#1c3528}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;list-style:none;margin:0;padding:0}
+.steps li{display:flex;align-items:center;gap:8px;min-width:0;padding:11px 9px;border:1px solid #37353a;border-radius:11px;background:#16171b;color:#8e8c95}
+.steps li>svg{flex-shrink:0}
+.steps li strong,.steps li small{display:block;line-height:1.4}
+.steps li strong{font-size:12px;color:#c5c3cb}
+.steps li small{font-size:10px;color:inherit;margin-top:3px}
+.steps li[data-state=done]{color:#a3e6bc;border-color:#3d6049;background:#1a2a20}
+.steps li[data-state=active]{color:#ffaf79;border-color:#a3603b;background:#35251d}
+.steps li[data-state=done] strong,.steps li[data-state=active] strong{color:#fff}
+.indeterminate,.completedBar{height:6px;border-radius:999px;overflow:hidden;background:#38333b;position:relative}
+.indeterminate span{position:absolute;width:36%;height:100%;left:-36%;border-radius:999px;background:linear-gradient(90deg,#f47d3f,#ffc27e);animation:qualitySweep 1.7s ease-in-out infinite}
+.completedBar{background:#4eaf80}
+.hint{margin:-7px 0 0;color:#a7a5ad}
+@keyframes qualitySweep{from{transform:translateX(0)}to{transform:translateX(380%)}}
+.dialog{box-sizing:border-box;position:fixed;inset:0;margin:auto;width:min(92vw,480px);max-height:90dvh;overflow:auto;padding:0;border:1px solid #644633;border-radius:25px;color:#f7f3ef;background:radial-gradient(ellipse at top left,#41281b,#1b1b20 54%,#111216);box-shadow:0 28px 80px #000b;animation:dialogIn .2s ease-out}
+.dialog::backdrop{background:#07080bc9;backdrop-filter:blur(5px)}
+.dialogInner{padding:26px}
+.dialogIcon{display:grid;place-items:center;width:57px;height:57px;border-radius:18px;background:#36271d;border:1px solid #8c5636;color:#ffad78;margin-bottom:18px}
+.dialog[data-tone=approve] .dialogIcon{border-color:#487a5b;background:#243b2d;color:#9de4bd}
+.dialog[data-tone=danger] .dialogIcon{border-color:#933d43;background:#3d2022;color:#ffaaa9}
+.kicker{font-size:10px;letter-spacing:.14em;font-weight:800;color:#ffa772}
+.dialog h2{font-size:24px;line-height:1.2;margin:8px 0 16px;font-weight:750}
+.titleCard{display:flex;align-items:center;gap:10px;background:#101115b0;border:1px solid #39373d;border-radius:14px;padding:13px;color:#ffb284}
+.titleCard>svg{flex:none}.titleCard span{color:#f6f2ed;font-weight:650;overflow-wrap:anywhere;font-size:14px}
+.dialog p{margin:16px 0 22px;font-size:14px;line-height:1.6;color:#bcbbc3}
+.actionRow{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap}
+.actionRow button{min-height:44px;border-radius:13px;padding:10px 17px;font-size:13px;font-weight:750;cursor:pointer;transition:transform .14s,filter .14s}
+.actionRow button:hover{transform:translateY(-1px);filter:brightness(1.1)}
+.actionRow button:focus-visible{outline:2px solid #ffd0a5;outline-offset:3px}
+.actionRow button:disabled{opacity:.5;cursor:not-allowed;transform:none}
+.cancel{border:1px solid #55525b;background:#26262d;color:#f5f3ef}
+.confirm{border:1px solid #ffad78;background:linear-gradient(135deg,#ffb477,#ff783e);color:#271408}
+.dialog[data-tone=danger] .confirm{background:#a43137;border-color:#dc646b;color:#fff}
+@keyframes dialogIn{from{opacity:0;transform:translateY(12px) scale(.98)}to{opacity:1;transform:none}}
+@media(max-width:600px){.progressHeading{flex-wrap:wrap}.steps{grid-template-columns:1fr}.actionRow button{flex:1}.dialogInner{padding:20px}.dialog h2{font-size:21px}}
+@media(prefers-reduced-motion:reduce){.indeterminate span{animation:none;left:32%}.dialog{animation:none}.actionRow button{transition:none}}

@@ -1,6 +1,7 @@
 "use client";
 
 import {PublicExcerptButton} from "./PublicExcerptButton";
+import {ArtistPublishedTracks} from "./ArtistPublishedTracks";
 import {LocalTestPurchaseButton} from "./LocalTestPurchaseButton";
 import { useEffect, useState } from "react";
 
@@ -323,7 +324,9 @@ function ArtistContent({
         </div>
       </header>
 
-      <section className="space-y-4">
+      <ArtistPublishedTracks key={artist.id+":"+releases.pagination.page} artistId={artist.id} artistSlug={artist.slug} releases={releases.items}/>
+
+      <section aria-label="Discographie" className="space-y-4">
         <h2 className="text-xl font-black">
           Discographie
         </h2>

@@ -4,6 +4,7 @@ import {
   render,
   screen,
   fireEvent,
+  within,
 } from "@testing-library/react";
 
 import { CatalogDetailLive } from "../CatalogDetailLive";
@@ -229,7 +230,7 @@ describe("Real public music detail pages", () => {
     expect(screen.getByText("Biographie de test"))
       .toBeInTheDocument();
 
-    expect(screen.getByRole("link", {
+    expect(within(screen.getByRole("region",{name:"Discographie"})).getByRole("link", {
       name: /Album QA/,
     })).toHaveAttribute(
       "href",

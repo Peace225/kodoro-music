@@ -5,6 +5,7 @@ const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
 const { parseEnv } = require("node:util");
+const { startLocalOfficialQuality } = require("./local-official-quality.cjs");
 const { randomBytes, randomUUID, createHash, randomInt } = require("node:crypto");
 
 const repo = path.resolve(__dirname, "../../..");
@@ -716,10 +717,12 @@ async function start() {
   const {DatabaseService} = require("../dist/database/database.service");
   const app = await createApp();
   let closing = false;
+  let stopAudio = ()=>{};
 
   async function close() {
     if (closing) return;
     closing = true;
+    stopAudio();
     await app.close();
   }
 
@@ -747,6 +750,7 @@ async function start() {
       origin:[`http://localhost:${webPort}`,`http://127.0.0.1:${webPort}`],
       methods:["GET","POST","OPTIONS"],allowedHeaders:["Content-Type"]});
     await app.listen(port,"127.0.0.1");
+    stopAudio = startLocalOfficialQuality(repo);
     console.log("\n===== SIMULATEUR OTP LOCAL =====");
     console.log(`API: http://127.0.0.1:${port}/api/v1`);
     console.log(`Numero de test autorise: ${allowedPhone}`);

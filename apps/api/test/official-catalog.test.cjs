@@ -49,3 +49,14 @@ test("review requires explicit listening and rights attestation, fixed submissio
  assert.equal(x.calls.length,0);
  await assert.rejects(x.api.execute(auth,action),status(409));
 });
+test("discard contract requires explicit confirmation and absence from resulting catalogue",()=>{
+ const {parseOfficialAction,parseOfficialResponse}=require("../dist/modules/auth/services/official-catalog-contract");
+ const trackId="00000000-0000-4000-8000-000000000001";
+ const action={action:"DISCARD",trackId,confirm:"SUPPRIMER-BROUILLON"};
+ assert.deepEqual(parseOfficialAction(action),action);
+ assert.equal(parseOfficialAction({...action,confirm:"yes"}),null);
+ assert.equal(parseOfficialAction({...action,owner:"other"}),null);
+ const empty={publisher:"KÖDÖRÖ MUSIC OFFICIEL",publicationEnabled:false,tracks:[]};
+ assert.deepEqual(parseOfficialResponse(action,empty),empty);
+ assert.equal(parseOfficialResponse(action,{...empty,tracks:[{id:trackId,title:"Demo",artistCredit:"Artiste",rightsHolder:"Artiste",authorizationRef:"DEMO",status:"DRAFT",featured:false,submissionVersion:null,review:null,audio:null}]}),null);
+});

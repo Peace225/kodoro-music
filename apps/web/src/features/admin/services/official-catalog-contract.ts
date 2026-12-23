@@ -11,13 +11,14 @@ type RejectReason=typeof REVIEW_REASONS[number];
 const rejectReason=(v:unknown):v is RejectReason=>REVIEW_REASONS.some(x=>x===v);
 export type OfficialReview={decision:"APPROVED";reason:"RIGHTS_AND_SOUND_VERIFIED";listened:true;rightsVerified:true;reviewedAt:string}|{decision:"REJECTED";reason:RejectReason;listened:boolean;rightsVerified:boolean;reviewedAt:string};
 export type OfficialReviewAction={action:"REVIEW";trackId:string;submissionVersion:string}&Omit<OfficialReview,"reviewedAt">;
-export type OfficialAction=OfficialReviewAction|{action:"LIST"}|({action:"CREATE";rightsAttested:true}&Credits)|{action:"FEATURE";trackId:string;featured:boolean}|{action:"ATTACH"|"UPLOAD_CHECK"|"REMOVE_AUDIO"|"SUBMIT"|"REOPEN";trackId:string};
+export type OfficialAction=OfficialReviewAction|{action:"DISCARD";trackId:string;confirm:"SUPPRIMER-BROUILLON"}|{action:"LIST"}|({action:"CREATE";rightsAttested:true}&Credits)|{action:"FEATURE";trackId:string;featured:boolean}|{action:"ATTACH"|"UPLOAD_CHECK"|"REMOVE_AUDIO"|"SUBMIT"|"REOPEN";trackId:string};
 export function parseOfficialAction(v:unknown):OfficialAction|null{
  if(!rec(v))return null;
  if(v.action==="LIST"&&exact(v,["action"]))return {action:"LIST"};
  if(v.action==="CREATE"&&exact(v,["action","title","artistCredit","rightsHolder","authorizationRef","rightsAttested"])&&safe(v.title,2,160)&&safe(v.artistCredit,2,120)&&safe(v.rightsHolder,2,160)&&safe(v.authorizationRef,3,160)&&v.rightsAttested===true)
   return {action:"CREATE",title:v.title,artistCredit:v.artistCredit,rightsHolder:v.rightsHolder,authorizationRef:v.authorizationRef,rightsAttested:true};
  if(!officialId(v.trackId))return null;
+ if(v.action==="DISCARD"&&exact(v,["action","trackId","confirm"])&&v.confirm==="SUPPRIMER-BROUILLON")return {action:"DISCARD",trackId:v.trackId,confirm:v.confirm};
  if(v.action==="REVIEW"&&exact(v,["action","trackId","submissionVersion","decision","reason","listened","rightsVerified"])&&officialId(v.submissionVersion)){
   if(v.decision==="APPROVED"&&v.reason==="RIGHTS_AND_SOUND_VERIFIED"&&v.listened===true&&v.rightsVerified===true)return {action:"REVIEW",trackId:v.trackId,submissionVersion:v.submissionVersion,decision:v.decision,reason:v.reason,listened:true,rightsVerified:true};
   if(v.decision==="REJECTED"&&rejectReason(v.reason)&&typeof v.listened==="boolean"&&typeof v.rightsVerified==="boolean")return {action:"REVIEW",trackId:v.trackId,submissionVersion:v.submissionVersion,decision:v.decision,reason:v.reason,listened:v.listened,rightsVerified:v.rightsVerified};
@@ -82,6 +83,7 @@ export function parseOfficialResponse(input:OfficialAction,v:unknown):OfficialCa
  if(input.action==="UPLOAD_CHECK")return rec(v)&&v.uploadAllowed===true&&v.trackId===input.trackId?{uploadAllowed:true,trackId:input.trackId}:null;
  const catalog=parseOfficialCatalog(v);if(!catalog)return null;
  if(input.action==="CREATE"&&!catalog.tracks.some(t=>t.title===input.title&&t.artistCredit===input.artistCredit&&t.rightsHolder===input.rightsHolder&&t.authorizationRef===input.authorizationRef&&t.status==="DRAFT"))return null;
+ if(input.action==="DISCARD")return catalog.tracks.some(t=>t.id===input.trackId)?null:catalog;
  if(input.action!=="LIST"&&input.action!=="CREATE"){
   const t=catalog.tracks.find(t=>t.id===input.trackId);
   if(!t||(input.action==="ATTACH"&&!t.audio)||(input.action==="REMOVE_AUDIO"&&t.audio)||(input.action==="FEATURE"&&t.featured!==input.featured)||(input.action==="SUBMIT"&&t.status!=="SUBMITTED")||(input.action==="REOPEN"&&t.status!=="DRAFT")||(input.action==="REVIEW"&&(t.submissionVersion!==input.submissionVersion||t.review?.decision!==input.decision||t.review?.reason!==input.reason)))return null;

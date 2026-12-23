@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import {AudioAcceptanceRules} from "@/features/audio/components/AudioAcceptanceRules";
 import { useEffect,useRef,useState } from "react";
 import { useListenerAccount } from "@/features/auth/components/ListenerAccountProvider";
 import { artistAudioRequest,ArtistAudioApiError } from "../services/artist-audio-api";
@@ -21,7 +22,7 @@ const issueLabels: Record<string,string> = {
   LOW_SAMPLE_RATE:"Fréquence d’échantillonnage inférieure à 44,1 kHz.",
   LOW_BIT_DEPTH:"Résolution audio inférieure à 16 bits ou inconnue.",
   CHANNEL_REVIEW:"Nombre de canaux à vérifier.",
-  LOW_MP3_BITRATE:"Master WAV ou FLAC recommandé.",
+  LOW_MP3_BITRATE:"Débit MP3 inférieur à 320 kb/s. Demande le master WAV/FLAC original ou un MP3 natif conforme.",
   DECODE_FAILED:"Impossible de décoder le fichier.",
   LOUDNESS_UNAVAILABLE:"Niveau sonore non mesurable.",
   SILENT_OR_VERY_QUIET:"Fichier silencieux ou niveau très faible.",
@@ -125,6 +126,7 @@ export function ArtistDraftAudioPage({draftId}:{draftId:string}){
     <Link className="underline" href="/artist-studio/workspace">Retour aux brouillons privés</Link>
     <h1 className="text-3xl font-bold">Dépôt audio privé</h1>
     <p>Le fichier reste lié à ce brouillon. Une analyse est lancée séparément avant toute revue de publication.</p>
+    <AudioAcceptanceRules/>
     {account?.status==="authenticated"&&account.profile?.userId
       ?<DraftAudioForm key={JSON.stringify([account.profile.userId,draftId])} draftId={draftId}/>
       :account?.status==="loading"?<p role="status">Vérification de ta session…</p>

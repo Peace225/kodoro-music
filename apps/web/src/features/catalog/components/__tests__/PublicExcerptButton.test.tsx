@@ -19,3 +19,10 @@ test("unauthorized excerpt does not create an audio element",async()=>{
  expect(screen.queryByRole("button",{name:"Écouter l’extrait gratuit"})).toBeNull();
  expect(view.container.querySelector("audio")).toBeNull();
 });
+
+test("homepage control honestly shows unavailable until a derivative is ready",async()=>{
+ global.fetch=jest.fn().mockResolvedValue({ok:false,status:404});
+ const view=render(<PublicExcerptButton recordingId={id} appearance="hero"/>);
+ expect(await screen.findByRole("button",{name:"Extrait indisponible"})).toBeDisabled();
+ expect(view.container.querySelector("audio")).toBeNull();
+});

@@ -1,0 +1,27 @@
+.rules{--accent:#fa945c;--line:color-mix(in srgb,currentColor 15%,transparent);border:1px solid var(--line);border-radius:18px;padding:18px;margin:12px 0 16px;background:linear-gradient(130deg,rgba(250,148,92,.085),transparent 58%);overflow:hidden}
+.header{display:flex;align-items:center;gap:13px;flex-wrap:wrap}
+.icon{display:grid;place-items:center;width:48px;height:48px;flex:none;background:rgba(250,148,92,.13);border:1px solid rgba(250,148,92,.3);color:var(--accent);border-radius:13px}
+.header>div{flex:1;min-width:180px}
+.eyebrow{font-size:10px;font-weight:750;letter-spacing:.14em;color:var(--accent)}
+.header h3{font-size:20px;font-weight:750;line-height:1.2;margin:5px 0}
+.header p{font-size:13px;opacity:.78;margin:0}
+.badge{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:650;padding:7px 10px;border:1px solid rgba(250,148,92,.35);color:var(--accent);border-radius:999px}
+.metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin:18px 0 12px}
+.metrics>div{display:flex;flex-direction:column;gap:4px;padding:12px;border:1px solid var(--line);border-radius:12px;background:color-mix(in srgb,currentColor 3%,transparent)}
+.metrics strong{font-size:16px;font-weight:750}
+.metrics small{font-size:11px;opacity:.72}
+.details{border-top:1px solid var(--line);padding-top:10px}
+.details summary{display:flex;justify-content:space-between;align-items:center;gap:10px;cursor:pointer;font-weight:650;font-size:13px;padding:6px 2px;color:var(--accent);list-style:none;outline-offset:4px}
+.details summary::-webkit-details-marker{display:none}
+.details summary svg{transition:transform .2s ease}
+.details[open] summary svg{transform:rotate(180deg)}
+.columns{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:10px}
+.accept,.reject{border:1px solid var(--line);border-radius:12px;padding:14px}
+.accept{background:rgba(46,180,134,.045);border-color:rgba(46,180,134,.3)}
+.reject{background:rgba(250,148,92,.045);border-color:rgba(250,148,92,.3)}
+.columns h4{display:flex;align-items:center;gap:7px;font-size:14px;font-weight:700;margin:0 0 9px}
+.accept h4 svg{color:#35b685}.reject h4 svg{color:var(--accent)}
+.columns ul{display:grid;gap:8px;padding-left:17px;list-style:disc;margin:0;font-size:12px;line-height:1.55}
+.foot{font-size:11px;line-height:1.5;opacity:.75;margin:12px 0 0}
+@media(max-width:700px){.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.columns{grid-template-columns:1fr}.rules{padding:14px}.badge{margin-left:0}}
+@media(prefers-reduced-motion:reduce){.details summary svg{transition:none}}

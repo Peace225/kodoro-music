@@ -1562,6 +1562,7 @@ model OfficialCatalogTrack {
  audio OfficialCatalogAudio?
  audit OfficialCatalogAudit[]
  submissionVersion String? @db.Uuid
+ discardedAt DateTime? @db.Timestamptz(3)
  reviews OfficialCatalogReview[]
  @@map("official_catalog_tracks")
 }

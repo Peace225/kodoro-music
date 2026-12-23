@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import {motion,useReducedMotion} from "framer-motion";
-import {ArrowUpRight} from "lucide-react";
+import {ArrowUpRight,Mic2,Landmark} from "lucide-react";
 import {POLES} from "@/features/poles";
 import {PoleIcon} from "@/components/shared/PoleIcon";
 import {LiveHomeDiscovery} from "./LiveHomeDiscovery";
@@ -10,8 +10,23 @@ import {LiveHomeDiscovery} from "./LiveHomeDiscovery";
 export function HomePage() {
   const reduceMotion = useReducedMotion();
   return (
-    <main className="min-w-0 space-y-8 px-4 py-5 sm:px-6">
+    <main className="min-w-0 space-y-8 px-4 py-5 sm:px-6 pb-8">
       <LiveHomeDiscovery />
+
+      <section aria-label="Nos cultures, nos métiers" className="grid gap-3 sm:grid-cols-2">
+        <Link href="/heritage" className="group rounded-2xl border border-[#64917b]/30 bg-gradient-to-br from-[#293c30] to-[#171d1a] p-5">
+          <Landmark size={23} className="text-[#bbd7a9]"/>
+          <h2 className="mt-3 text-lg font-black">Nos racines, notre patrimoine</h2>
+          <p className="mt-2 text-xs leading-relaxed text-zinc-300">Découvrir, préserver et transmettre les cultures musicales de nos territoires.</p>
+          <span className="mt-4 inline-flex items-center gap-2 text-xs font-bold text-[#bbd7a9]">Music Heritage <ArrowUpRight size={15}/></span>
+        </Link>
+        <Link href="/artist-studio" className="group rounded-2xl border border-orange-400/20 bg-gradient-to-br from-[#57301f] to-[#251d18] p-5">
+          <Mic2 size={23} className="text-orange-300"/>
+          <h2 className="mt-3 text-lg font-black">Vivre de sa passion</h2>
+          <p className="mt-2 text-xs leading-relaxed text-zinc-300">Un studio et un écosystème pour créer, publier et développer les métiers de la musique.</p>
+          <span className="mt-4 inline-flex items-center gap-2 text-xs font-bold text-orange-300">Artist Studio <ArrowUpRight size={15}/></span>
+        </Link>
+      </section>
 
       {/* SEPT POLES */}
 

@@ -1,4 +1,4 @@
-import {fireEvent,render,screen,waitFor} from "@testing-library/react";
+import {fireEvent,render,screen,waitFor,within} from "@testing-library/react";
 import {OfficialCatalogPanel} from "../OfficialCatalogPanel";
 const native=globalThis.fetch,backend=jest.fn();const report={publisher:"KÖDÖRÖ MUSIC OFFICIEL",publicationEnabled:false,tracks:[]};
 const id="00000000-0000-4000-8000-000000000001",track={id,title:"Test officiel",artistCredit:"Artiste QA",rightsHolder:"Entreprise QA",authorizationRef:"QA-001",status:"DRAFT",featured:false,submissionVersion:null,review:null,audio:null};
@@ -8,6 +8,8 @@ test("creates an enterprise draft with artist credits and explicit authorization
  backend.mockResolvedValueOnce(response(report)).mockResolvedValueOnce(response({...report,tracks:[track]}));
  render(<OfficialCatalogPanel role="SUPER_ADMIN"/>);
  await screen.findByText("Aucun titre officiel.");
+ expect(screen.getByRole("region",{name:"Règles d’acceptation des audios"})).toBeInTheDocument();
+ expect(screen.getByText(/Volume intégré de −24 à −8 LUFS/)).toBeInTheDocument();
  fireEvent.click(screen.getByRole("button",{name:/Ajouter un titre officiel/}));
  fireEvent.change(screen.getByLabelText("Titre du morceau"),{target:{value:track.title}});
  fireEvent.change(screen.getByLabelText("Artiste crédité"),{target:{value:track.artistCredit}});
@@ -34,6 +36,8 @@ test("shows acoustic measurements and blocks submission when quality is pending 
  render(<OfficialCatalogPanel role="SUPER_ADMIN"/>);
  expect(await screen.findByText("Correction sonore nécessaire")).toBeInTheDocument();
  expect(screen.getByText("Volume trop faible (sous −24 LUFS)")).toBeInTheDocument();
+ expect(screen.getByText("Motifs de non-validation")).toBeInTheDocument();
+ expect(screen.getByText(/Correction nécessaire : Faire corriger le niveau intégré/)).toBeInTheDocument();
  expect(screen.getByRole("button",{name:"Soumettre à la revue"})).toBeDisabled();
 });
 test("a technically conforming file may be submitted to private review",async()=>{
@@ -48,16 +52,161 @@ test("private listening and review require both attestations",async()=>{
  const submitted={...track,status:"SUBMITTED",submissionVersion:id,review:null,audio:{format:"WAV",sizeBytes:256,quality}};
  const reviewed={...submitted,review:{decision:"APPROVED",reason:"RIGHTS_AND_SOUND_VERIFIED",listened:true,rightsVerified:true,reviewedAt:"2026-12-22T01:00:00Z"}};
  backend.mockResolvedValueOnce(response({...report,tracks:[submitted]})).mockResolvedValueOnce(response({...report,tracks:[reviewed]}));
- const confirm=jest.spyOn(window,"confirm").mockReturnValue(true);
- try{
-  render(<OfficialCatalogPanel role="SUPER_ADMIN"/>);
-  expect(await screen.findByLabelText("Écoute privée "+track.title)).toHaveAttribute("src","/api/local-staff/official-preview?trackId="+id);
+ render(<OfficialCatalogPanel role="SUPER_ADMIN"/>);
+ expect(await screen.findByLabelText("Écoute privée "+track.title)).toHaveAttribute("src","/api/local-staff/official-preview?trackId="+id);
   expect(screen.getByRole("button",{name:"Valider la revue"})).toBeDisabled();
   fireEvent.click(screen.getByLabelText(/J’ai écouté le morceau/));
   expect(screen.getByRole("button",{name:"Valider la revue"})).toBeDisabled();
   fireEvent.click(screen.getByLabelText(/J’ai examiné le justificatif/));
   fireEvent.click(screen.getByRole("button",{name:"Valider la revue"}));
+  const popup=await screen.findByRole("alertdialog",{name:"Confirmer la revue privée"});
+  expect(backend).toHaveBeenCalledTimes(1);
+  expect(within(popup).getByText(track.title)).toBeInTheDocument();
+  expect(within(popup).getByRole("button",{name:"Annuler"})).toHaveFocus();
+  fireEvent.click(within(popup).getByRole("button",{name:"Confirmer la validation"}));
   expect(await screen.findByText("Revue éditoriale validée")).toBeInTheDocument();
   expect(JSON.parse(backend.mock.calls[1][1].body)).toEqual({action:"REVIEW",trackId:id,submissionVersion:id,decision:"APPROVED",reason:"RIGHTS_AND_SOUND_VERIFIED",listened:true,rightsVerified:true});
- }finally{confirm.mockRestore();}
+});
+test("pending audio refreshes automatically without permitting premature review",async()=>{
+ const pending={...track,audio:{format:"WAV",sizeBytes:256,quality:null}};
+ const quality={verdict:"TECHNICAL_PASSED",analyzedAt:"2026-12-22T00:00:00Z",issues:[],technical:{sampleRate:44100,channels:2,bitDepth:16,bitrate:1411200,durationSeconds:180},acoustic:{integratedLufs:-14,truePeakDbtp:-2,loudnessRangeLu:4,longSilenceSeconds:0}};
+ backend.mockResolvedValueOnce(response({...report,tracks:[pending]})).mockResolvedValueOnce(response({...report,tracks:[{...pending,audio:{...pending.audio,quality}}]}));
+ render(<OfficialCatalogPanel role="SUPER_ADMIN"/>);
+ expect(await screen.findByText("Analyse sonore en attente")).toBeInTheDocument();
+ expect(screen.getByRole("progressbar")).not.toHaveAttribute("aria-valuenow");
+ expect(screen.getByText("Dépôt confirmé")).toBeInTheDocument();
+ expect(screen.getByText("En attente du rapport")).toBeInTheDocument();
+ expect(screen.getByRole("button",{name:"Soumettre à la revue"})).toBeDisabled();
+ fireEvent(window,new Event("focus"));
+ expect(await screen.findByText("Contrôle sonore réussi")).toBeInTheDocument();
+ expect(screen.queryByRole("progressbar")).not.toBeInTheDocument();
+ expect(screen.getByText("Rapport disponible")).toBeInTheDocument();
+ expect(screen.getByRole("button",{name:"Soumettre à la revue"})).toBeEnabled();
+ expect(JSON.parse(backend.mock.calls[1][1].body)).toEqual({action:"LIST"});
+ fireEvent(window,new Event("focus"));
+ expect(backend).toHaveBeenCalledTimes(2);
+});
+test("a late background response cannot restore a removed private audio",async()=>{
+ const pending={...track,audio:{format:"WAV",sizeBytes:256,quality:null}};
+ let finishPoll:(v:unknown)=>void=()=>{};
+ backend.mockResolvedValueOnce(response({...report,tracks:[pending]}))
+  .mockImplementationOnce(()=>new Promise(resolve=>{finishPoll=resolve;}))
+  .mockResolvedValueOnce(response({...report,tracks:[track]}));
+ render(<OfficialCatalogPanel role="SUPER_ADMIN"/>);
+ await screen.findByText("Analyse sonore en attente");
+  fireEvent(window,new Event("focus"));
+  await waitFor(()=>expect(backend).toHaveBeenCalledTimes(2));
+  fireEvent.click(screen.getByRole("button",{name:"Retirer / remplacer l’audio"}));
+  fireEvent.click(within(await screen.findByRole("alertdialog",{name:"Retirer cet audio ?"})).getByRole("button",{name:"Retirer l’audio"}));
+  await screen.findByText("Audio non déposé");
+  expect(backend.mock.calls[1][1].signal.aborted).toBe(true);
+  finishPoll(response({...report,tracks:[pending]}));
+  await waitFor(()=>expect(screen.queryByText("Analyse sonore en attente")).not.toBeInTheDocument());
+});
+test("superadmin can explicitly discard a private draft, but only after confirmation",async()=>{
+ backend.mockResolvedValueOnce(response({...report,tracks:[track]})).mockResolvedValueOnce(response(report));
+ render(<OfficialCatalogPanel role="SUPER_ADMIN"/>);
+  await screen.findByText(track.title);
+  const button=screen.getByRole("button",{name:"Supprimer le brouillon"});
+  fireEvent.click(button);
+  fireEvent.click(within(await screen.findByRole("alertdialog",{name:"Supprimer ce brouillon ?"})).getByRole("button",{name:"Annuler"}));
+  expect(backend).toHaveBeenCalledTimes(1);
+  expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument();
+  fireEvent.click(button);
+  fireEvent.click(within(await screen.findByRole("alertdialog")).getByRole("button",{name:"Confirmer la suppression"}));
+  await screen.findByText("Aucun titre officiel.");
+  expect(JSON.parse(backend.mock.calls[1][1].body)).toEqual({action:"DISCARD",trackId:id,confirm:"SUPPRIMER-BROUILLON"});
+});
+test("editor cannot discard a draft and the regulation opens on demand",async()=>{
+ backend.mockResolvedValueOnce(response({...report,tracks:[track]}));
+ render(<OfficialCatalogPanel role="EDITORIAL_MANAGER"/>);
+ await screen.findByText(track.title);
+ expect(screen.queryByRole("button",{name:"Supprimer le brouillon"})).not.toBeInTheDocument();
+ const summary=screen.getByText("Consulter le règlement complet");
+ const details=summary.closest("details")!;
+ expect(details.open).toBe(false);
+ fireEvent.click(summary);expect(details.open).toBe(true);
+});
+
+test("upload displays an indeterminate transfer and the accepted server state",async()=>{
+ const pending={...track,audio:{format:"WAV",sizeBytes:256,quality:null}};
+ let finish:(v:unknown)=>void=()=>{};
+ backend.mockResolvedValueOnce(response({...report,tracks:[track]})).mockImplementationOnce(()=>new Promise(resolve=>{finish=resolve;}));
+ render(<OfficialCatalogPanel role="SUPER_ADMIN"/>);
+ await screen.findByText(track.title);
+ const f=new File([new Uint8Array(256)],"test.wav",{type:"audio/wav"});
+ fireEvent.change(screen.getByLabelText("Déposer audio "+track.title),{target:{files:[f]}});
+ expect(await screen.findByRole("progressbar",{name:"Transfert du fichier audio"})).not.toHaveAttribute("aria-valuenow");
+ expect(screen.getByRole("button",{name:"Soumettre à la revue"})).toBeDisabled();
+ finish(response({...report,tracks:[pending]}));
+ expect(await screen.findByRole("progressbar",{name:"Analyse sonore automatique (durée indéterminée)"})).toBeInTheDocument();
+});
+test("review rejection confirms selected reason and escape cancels without a mutation",async()=>{
+ const quality={verdict:"TECHNICAL_PASSED",analyzedAt:"2026-12-22T00:00:00Z",issues:[],technical:{sampleRate:44100,channels:2,bitDepth:16,bitrate:1411200,durationSeconds:180},acoustic:{integratedLufs:-14,truePeakDbtp:-2,loudnessRangeLu:4,longSilenceSeconds:0}};
+ const submitted={...track,status:"SUBMITTED",submissionVersion:id,audio:{format:"WAV",sizeBytes:256,quality}};
+ const reviewed={...submitted,review:{decision:"REJECTED",reason:"RIGHTS_UNCONFIRMED",listened:false,rightsVerified:false,reviewedAt:"2026-12-22T01:00:00Z"}};
+ backend.mockResolvedValueOnce(response({...report,tracks:[submitted]})).mockResolvedValueOnce(response({...report,tracks:[reviewed]}));
+ render(<OfficialCatalogPanel role="SUPER_ADMIN"/>);
+ await screen.findByText(track.title);
+ fireEvent.change(screen.getByRole("combobox",{name:/Motif de refus/}),{target:{value:"RIGHTS_UNCONFIRMED"}});
+ fireEvent.click(screen.getByRole("button",{name:"Refuser la revue"}));
+ const popup=await screen.findByRole("alertdialog",{name:"Refuser cette version"});
+ expect(within(popup).getByText(/Droits non confirmés/)).toBeInTheDocument();
+ fireEvent(popup,new Event("cancel",{cancelable:true}));
+ expect(backend).toHaveBeenCalledTimes(1);
+ expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument();
+ fireEvent.click(screen.getByRole("button",{name:"Refuser la revue"}));
+ fireEvent.click(within(await screen.findByRole("alertdialog")).getByRole("button",{name:"Confirmer le refus"}));
+ expect(await screen.findByText("Titre à corriger")).toBeInTheDocument();
+ expect(JSON.parse(backend.mock.calls[1][1].body)).toEqual({action:"REVIEW",trackId:id,submissionVersion:id,decision:"REJECTED",reason:"RIGHTS_UNCONFIRMED",listened:false,rightsVerified:false});
+});
+
+const readyQuality={verdict:"TECHNICAL_PASSED",analyzedAt:"2026-12-22T00:00:00Z",issues:[],technical:{sampleRate:44100,channels:2,bitDepth:16,bitrate:1411200,durationSeconds:180},acoustic:{integratedLufs:-14,truePeakDbtp:-2,loudnessRangeLu:4,longSilenceSeconds:0}};
+const approvedTrack={...track,status:"SUBMITTED",submissionVersion:id,audio:{format:"WAV",sizeBytes:256,quality:readyQuality},review:{decision:"APPROVED",reason:"RIGHTS_AND_SOUND_VERIFIED",listened:true,rightsVerified:true,reviewedAt:"2026-12-22T01:00:00Z"}};
+const publication={sourceKind:"OFFICIAL_TRACK",sourceId:id,title:track.title,artist:track.artistCredit,publisher:report.publisher,revision:id,sourceHash:"a".repeat(64),publicationId:null,releaseId:null,status:"READY"};
+const publicationList=(items:unknown[])=>({kind:"LIST",items,offset:0,hasMore:false,localOnly:true,playbackEnabled:false,paymentEnabled:false});
+test("approved superadmin publishes directly through the exact version and a styled confirmation",async()=>{
+ backend.mockResolvedValueOnce(response({...report,tracks:[approvedTrack]})).mockResolvedValueOnce(response(publicationList([publication]))).mockResolvedValueOnce(response({action:"PUBLISH_LOCAL",publicationId:id,done:true,localOnly:true}));
+ render(<OfficialCatalogPanel role="SUPER_ADMIN"/>);
+ const button=await screen.findByRole("button",{name:"Publier"});
+ expect(screen.queryByRole("button",{name:"Sélectionner"})).not.toBeInTheDocument();
+ fireEvent.click(button);
+ const modal=await screen.findByRole("alertdialog",{name:"Publier ce morceau ?"});
+ expect(backend).toHaveBeenCalledTimes(2);
+ expect(backend.mock.calls[1][0]).toBe("/api/local-staff/local-publication");
+ fireEvent.click(within(modal).getByRole("button",{name:"Confirmer la publication"}));
+ expect(await screen.findByText("Publié en local")).toBeInTheDocument();
+ expect(screen.getByRole("link",{name:"Voir à l’accueil"})).toHaveAttribute("href","/");
+ expect(JSON.parse(backend.mock.calls[2][1].body)).toEqual({action:"PUBLISH_LOCAL",sourceKind:"OFFICIAL_TRACK",sourceId:id,revision:id,sourceHash:"a".repeat(64),confirm:"PUBLIER-LOCAL"});
+});
+test("same title on another source does not permit publication",async()=>{
+ backend.mockResolvedValueOnce(response({...report,tracks:[approvedTrack]})).mockResolvedValueOnce(response(publicationList([{...publication,sourceId:"00000000-0000-4000-8000-000000000002"}])));
+ render(<OfficialCatalogPanel role="SUPER_ADMIN"/>);
+ fireEvent.click(await screen.findByRole("button",{name:"Publier"}));
+ expect(await screen.findByRole("alert")).toHaveTextContent("pas encore éligible");
+ expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument();
+ expect(backend).toHaveBeenCalledTimes(2);
+});
+test("a stale revision cannot be published and a cancelled modal never mutates",async()=>{
+ backend.mockResolvedValueOnce(response({...report,tracks:[approvedTrack]})).mockResolvedValueOnce(response(publicationList([{...publication,revision:"00000000-0000-4000-8000-000000000002"}]))).mockResolvedValueOnce(response(publicationList([publication])));
+ render(<OfficialCatalogPanel role="SUPER_ADMIN"/>);
+ fireEvent.click(await screen.findByRole("button",{name:"Publier"}));
+ expect(await screen.findByRole("alert")).toHaveTextContent("version");
+ fireEvent.click(screen.getByRole("button",{name:"Publier"}));
+ fireEvent.click(within(await screen.findByRole("alertdialog")).getByRole("button",{name:"Annuler"}));
+ expect(backend).toHaveBeenCalledTimes(3);
+ expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument();
+});
+test("editorial manager cannot directly publish even after approval",async()=>{
+ backend.mockResolvedValueOnce(response({...report,tracks:[approvedTrack]}));
+ render(<OfficialCatalogPanel role="EDITORIAL_MANAGER"/>);
+ await screen.findByText("Revue éditoriale validée");
+ expect(screen.queryByRole("button",{name:"Publier"})).not.toBeInTheDocument();
+});
+test("existing active local publication is recognised without creating another",async()=>{
+ backend.mockResolvedValueOnce(response({...report,tracks:[approvedTrack]})).mockResolvedValueOnce(response(publicationList([{...publication,status:"ACTIVE",publicationId:id,releaseId:id}])));
+ render(<OfficialCatalogPanel role="SUPER_ADMIN"/>);
+ fireEvent.click(await screen.findByRole("button",{name:"Publier"}));
+ expect(await screen.findByText("Publié en local")).toBeInTheDocument();
+ expect(backend).toHaveBeenCalledTimes(2);
 });

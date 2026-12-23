@@ -20,6 +20,8 @@ test("displays the real verdict and leaves publication closed",async()=>{
   account.mockReturnValue({status:"authenticated",profile:{userId:"a"} as ListenerAccount["profile"]});
   service.mockResolvedValue({...source,audio:{...source.audio,analysis:{verdict:"CORRECTION_REQUIRED",analyzedAt:at,issues:[{code:"LOW_SAMPLE_RATE",severity:"CORRECTION"}]}}});
   render(<ArtistDraftAudioPage draftId={id}/>);
+  expect(screen.getByRole("region",{name:"Règles d’acceptation des audios"})).toBeInTheDocument();
+  expect(screen.getByText(/MP3 natif à 320 kb\/s minimum/)).toBeInTheDocument();
   expect(await screen.findByText("Correction audio nécessaire")).toBeInTheDocument();
   expect(screen.getByText("Fréquence d’échantillonnage inférieure à 44,1 kHz.")).toBeInTheDocument();
   expect(screen.getByText(/fichier privé, non publié/i)).toBeInTheDocument();
