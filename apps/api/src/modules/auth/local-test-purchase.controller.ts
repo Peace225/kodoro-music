@@ -12,6 +12,14 @@ export class LocalTestPurchaseController{
   if(origin!==undefined)throw new ForbiddenException("Use the server-side web adapter");
   return this.promotions.publicOffer(query);
  }
+ @Post("cart")
+ @HttpCode(200)
+ @Header("Cache-Control","no-store")
+ @Throttle({default:{limit:10,ttl:60_000}})
+ cart(@Headers("authorization") auth:string|undefined,@Headers("origin") origin:string|undefined,@Body() body:unknown){
+  if(origin!==undefined)throw new ForbiddenException("Use the server-side web adapter");
+  return this.promotions.cart(auth,body);
+ }
  @Post()
  @HttpCode(200)
  @Header("Cache-Control","no-store")

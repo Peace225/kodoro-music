@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import {CartHeaderLink} from "@/features/library/components/LocalCartControls";
 import {ThemeToggle} from "@/components/theme/ThemeToggle";
 import ListenerAccountMenu from "@/features/auth/components/ListenerAccountMenu";
 
@@ -36,9 +37,10 @@ export function Topbar({
 
       </div>
 
-      <div className="flex min-w-0 items-center justify-end gap-2 sm:gap-3 sm:shrink-0">
+      <div className="flex min-w-0 flex-wrap items-center justify-end gap-2 sm:flex-nowrap sm:gap-3 sm:shrink-0">
 
         <ThemeToggle/>
+        <CartHeaderLink/>
         <ListenerAccountMenu>
 <Link
           href="/login"

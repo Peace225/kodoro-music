@@ -85,3 +85,13 @@ test("invalid purchase return cannot redirect outside the platform",async()=>{
  fireEvent.click(screen.getByRole("button",{name:"Commencer à écouter"}));
  await waitFor(()=>expect(mockReplace).toHaveBeenCalledWith("/streaming"));
 });
+
+test("returns to checkout after login without triggering a purchase",async()=>{
+ const target="/library/checkout?only=11111111-1111-4111-8111-111111111111";
+ render(<ListenerExpressForm config={config} returnTo={target}/>);
+ await issue();
+ fireEvent.change(screen.getByLabelText("Code OTP à six chiffres"),{target:{value:"012345"}});
+ fireEvent.click(screen.getByRole("button",{name:"Commencer à écouter"}));
+ await waitFor(()=>expect(mockReplace).toHaveBeenCalledWith(target));
+ expect(complete).toHaveBeenCalledTimes(1);
+});

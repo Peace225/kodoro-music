@@ -15,7 +15,13 @@ test("guest sees real nominal price; click requests sign in but never buys",asyn
  const b=await screen.findByRole("button",{name:"Acheter · 500 FCFA"});
  expect(screen.queryByRole("link",{name:"Connexion ou inscription"})).toBeNull();
  fireEvent.click(b);
+ const dialog=screen.getByRole("dialog",{name:"Connecte-toi pour acheter"});
+ expect(dialog).toHaveAttribute("aria-modal","true");
+ expect(dialog).toHaveTextContent("500 FCFA");
  expect(screen.getByRole("link",{name:"Connexion ou inscription"})).toHaveAttribute("href","/register/phone?returnTo=%2Fcatalog%2Freleases%2F"+slug);
+ fireEvent.click(screen.getByRole("button",{name:"Continuer à découvrir"}));
+ expect(screen.queryByRole("dialog")).toBeNull();
+ expect(b).toHaveAttribute("aria-expanded","false");
  expect(global.fetch).toHaveBeenCalledTimes(1);
  expect(global.fetch).toHaveBeenCalledWith("/api/local-catalog/offer?releaseId="+id,expect.objectContaining({method:"GET",credentials:"omit"}));
 });
@@ -30,16 +36,12 @@ test("no price or invitation for an inactive or fabricated offer",async()=>{
  await waitFor(()=>expect(f).toHaveBeenCalledTimes(2));
  expect(screen.queryByRole("button",{name:/Acheter/})).toBeNull();
 });
-test("connected listener still uses the private quote and explicit confirmation",async()=>{
+test("connected listener sees private quote and single-title checkout, never automatic purchase",async()=>{
  account.mockReturnValue({...guest,status:"authenticated",profile:{userId:id} as ListenerAccount["profile"]});
  const f=jest.mocked(global.fetch);
  f.mockResolvedValue({ok:true,json:async()=>({...offer,acquired:false,purchaseId:null})} as Response);
- const confirm=jest.spyOn(window,"confirm").mockReturnValue(false);
- try{
-  render(<LocalTestPurchaseButton releaseId={id} releaseSlug={slug}/>);
-  fireEvent.click(await screen.findByRole("button",{name:"Simuler l’achat"}));
-  expect(confirm).toHaveBeenCalled();
-  expect(f).toHaveBeenCalledTimes(1);
-  expect(f).toHaveBeenCalledWith("/api/local-listener/local-test-purchase",expect.objectContaining({method:"POST",body:JSON.stringify({action:"READ",releaseId:id})}));
- }finally{confirm.mockRestore();}
+ render(<LocalTestPurchaseButton releaseId={id} releaseSlug={slug}/>);
+ expect(await screen.findByRole("link",{name:"Passer à la commande"})).toHaveAttribute("href","/library/checkout?only="+id);
+ expect(f).toHaveBeenCalledTimes(1);
+ expect(f).toHaveBeenCalledWith("/api/local-listener/local-test-purchase",expect.objectContaining({method:"POST",body:JSON.stringify({action:"READ",releaseId:id})}));
 });

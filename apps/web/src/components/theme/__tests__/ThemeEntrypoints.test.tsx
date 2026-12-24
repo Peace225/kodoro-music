@@ -13,6 +13,9 @@ test("public topbar offers theme selection without removing sign-in and search",
  fireEvent.click(screen.getByRole("button",{name:"Activer le mode clair"}));
  expect(window.localStorage.getItem(THEME_KEY)).toBe("light");
  expect(screen.getByRole("link",{name:"Connexion"})).toHaveAttribute("href","/login");
+ const panier=screen.getByRole("button",{name:"Panier (0)"});
+ fireEvent.click(panier);
+ expect(screen.getByRole("link",{name:"Découvrir les titres"})).toHaveAttribute("href","/catalog");
  expect(screen.getByRole("textbox",{name:"Recherche"})).toBeInTheDocument();
 });
 test("legacy navigation and authentication layout both expose the theme",()=>{

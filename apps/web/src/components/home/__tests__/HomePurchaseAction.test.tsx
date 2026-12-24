@@ -15,7 +15,13 @@ test("homepage guest sees verified price and begins login only after buying inte
  expect(screen.queryByText("Découvrir la sortie")).not.toBeInTheDocument();
  expect(screen.queryByRole("link",{name:/Connexion ou inscription/})).toBeNull();
  fireEvent.click(buy);
+ const dialog=screen.getByRole("dialog",{name:"Connecte-toi pour acheter"});
+ expect(dialog).toHaveAttribute("aria-modal","true");
+ expect(dialog).toHaveTextContent("500 FCFA");
  expect(screen.getByRole("link",{name:/Connexion ou inscription/})).toHaveAttribute("href","/register/phone?returnTo=%2Fcatalog%2Freleases%2F"+slug);
+ fireEvent.click(screen.getByRole("button",{name:"Continuer à découvrir"}));
+ expect(screen.queryByRole("dialog")).toBeNull();
+ expect(buy).toHaveAttribute("aria-expanded","false");
  expect(global.fetch).toHaveBeenCalledTimes(1);
  expect(global.fetch).toHaveBeenCalledWith("/api/local-catalog/offer?releaseId="+id,expect.objectContaining({method:"GET",credentials:"omit"}));
 });

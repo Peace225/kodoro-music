@@ -5,6 +5,8 @@ import {ArrowUpRight,ShoppingBag} from "lucide-react";
 import {useListenerAccount} from "@/features/auth/components/ListenerAccountProvider";
 import {purchaseLoginHref} from "@/features/auth/data/purchase-return";
 import {parsePublicLocalOffer,type PublicLocalOffer} from "@/features/library/services/local-test-purchase-contract";
+import {PurchaseLoginDialog} from "@/features/catalog/components/PurchaseLoginDialog";
+import {AddCartButton} from "@/features/library/components/LocalCartControls";
 import styles from "./CulturalHome.module.css";
 
 export function HomePurchaseAction({releaseId,slug,title,compact=false}:{releaseId:string;slug:string;title:string;compact?:boolean}){
@@ -38,12 +40,10 @@ export function HomePurchaseAction({releaseId,slug,title,compact=false}:{release
  if(!offer)return <Link href={detail} className={styles.detailLink}>{compact?"Voir la sortie":"Découvrir la sortie"}<ArrowUpRight size={16} aria-hidden="true"/></Link>;
  const label="Acheter · "+offer.amount!.toLocaleString("fr-FR")+" FCFA";
  return <div className={styles.buyEntry}>
-  {account?.status==="guest"?<button type="button" aria-label={label+" · "+title} aria-expanded={ask} className={styles.buyButton} onClick={()=>setAsk(true)}><ShoppingBag size={16} aria-hidden="true"/>{label}</button>:
+  {account?.status==="guest"?<button type="button" aria-label={label+" · "+title} aria-haspopup="dialog" aria-expanded={ask} className={styles.buyButton} onClick={()=>setAsk(true)}><ShoppingBag size={16} aria-hidden="true"/>{label}</button>:
   <Link href={detail+"#achat"} aria-label={label+" · "+title} className={styles.buyButton}><ShoppingBag size={16} aria-hidden="true"/>{label}</Link>}
+  <AddCartButton item={{releaseId,slug,title,amount:offer.amount!,currency:"XAF"}}/>
   <span className={styles.buyNote}>Test local · aucun débit réel</span>
-  {ask&&account?.status==="guest"&&login&&<div role="status" className={styles.buyPrompt}>
-   <p>Connecte-toi pour poursuivre cet achat simulé.</p>
-   <Link href={login} className={styles.detailLink}>Connexion ou inscription <ArrowUpRight size={14} aria-hidden="true"/></Link>
-  </div>}
+  {ask&&account?.status==="guest"&&login&&<PurchaseLoginDialog title={title} amount={offer.amount!} loginHref={login} onDismiss={()=>setAsk(false)}/>}
  </div>;
 }
