@@ -9,3 +9,11 @@
 .ready,.pending{border-radius:10px;padding:10px 12px;border:1px solid;font-size:13px;font-weight:600}
 .ready{color:#a5e7c0;background:#1b392a;border-color:#345b45}
 .pending{color:#ffd0a8;background:#3b291d;border-color:#785238}
+
+/* Mode clair : palette des surfaces et textes, illustration conservee. */
+:global(html[data-kodoro-theme="light"]) .referenceInput{border:1px solid #ded5c9!important;background:#fffdf9!important;color:#50463d!important}
+:global(html[data-kodoro-theme="light"]) .referenceInput::placeholder{color:#50463d}
+:global(html[data-kodoro-theme="light"]) .referenceInput:focus{border-color:#dfc6ad!important}
+:global(html[data-kodoro-theme="light"]) .hint{color:#50463d}
+:global(html[data-kodoro-theme="light"]) .ready{color:#127045;background:#e4f0e8;border-color:#b6d1bc}
+:global(html[data-kodoro-theme="light"]) .pending{color:#a44219;background:#f0ebe4;border-color:#dfc6ad}

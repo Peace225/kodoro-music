@@ -25,7 +25,8 @@ const RELEASE_KEYS = [
   "type",
   "q",
   "genre",
-  "artist"
+  "artist",
+  "country"
 ];
 
 const LIST_KEYS = [
@@ -171,7 +172,7 @@ export class CatalogService {
 
   async listArtists(raw: unknown) {
     const query = parseCatalogQuery(
-      this.restrictQuery(raw, LIST_KEYS)
+      this.restrictQuery(raw, [...LIST_KEYS,"country"])
     );
 
     const rows = await this.read(

@@ -25,10 +25,16 @@ export function HomeCharts({artists}:{artists:readonly ShelfArtist[]}){
     <p className={styles.shelfNote}>Pas encore de données d’écoute agrégées. Sélection découverte non classée.</p>
     <HomeArtistShelf artists={artists} label="Découvrir les titres des artistes" empty="Des titres publiés seront proposés ici en attendant les statistiques."/>
    </motion.section>
-   <div className={styles.grid}>
-    <article className={styles.card} data-tone="gold" aria-labelledby="chart-sold"><div className={styles.top}><span className={styles.icon}><ChartNoAxesCombined size={22} aria-hidden="true"/></span><span className={styles.scope}>Top ventes</span></div><h3 id="chart-sold">Artistes les plus vendus</h3><p className={styles.description}>Achats réels confirmés, sans les achats simulés.</p><div className={styles.empty}><p>En attente de ventes réelles confirmées.</p></div></article>
-    <article className={styles.card} data-tone="violet" aria-labelledby="chart-paid"><div className={styles.top}><span className={styles.icon}><Wallet size={22} aria-hidden="true"/></span><span className={styles.scope}>Impact artistique</span></div><h3 id="chart-paid">Artistes rémunérés</h3><p className={styles.description}>Versements réels vérifiés, avec l’accord des artistes.</p><div className={styles.empty}><p>En attente de versements réels. Aucun montant privé affiché.</p></div></article>
-   </div>
+   <motion.section aria-labelledby="chart-sold" className={styles.shelfSection} initial={reduced?false:{opacity:0,y:8}} animate={{opacity:1,y:0}} transition={{duration:reduced?0:.25}}>
+    <div className={styles.shelfHeading}><div><span className={styles.chartMark}><ChartNoAxesCombined size={17} aria-hidden="true"/> TOP VENTES</span><h3 id="chart-sold">Artistes les plus vendus</h3></div><Link href="/catalog">Découvrir les sorties <ArrowUpRight size={14} aria-hidden="true"/></Link></div>
+    <p className={styles.shelfNote}>Les artistes seront classés selon les achats réels confirmés, sans les achats simulés.</p>
+    <HomeArtistShelf artists={[]} label="Artistes les plus vendus" empty="Aucun classement disponible : en attente de ventes réelles confirmées." showPlaceholders/>
+   </motion.section>
+   <motion.section aria-labelledby="chart-paid" className={styles.shelfSection} initial={reduced?false:{opacity:0,y:8}} animate={{opacity:1,y:0}} transition={{duration:reduced?0:.25}}>
+    <div className={styles.shelfHeading}><div><span className={styles.chartMark}><Wallet size={17} aria-hidden="true"/> IMPACT ARTISTIQUE</span><h3 id="chart-paid">Artistes rémunérés</h3></div><Link href="/artist-studio">Espace artiste <ArrowUpRight size={14} aria-hidden="true"/></Link></div>
+    <p className={styles.shelfNote}>Les artistes ayant reçu un versement réel vérifié pourront apparaître avec leur accord.</p>
+    <HomeArtistShelf artists={[]} label="Artistes rémunérés" empty="En attente de versements réels. Aucun montant privé affiché." showPlaceholders/>
+   </motion.section>
    <footer className={styles.footer}><span>Les données de démonstration ne sont pas classées.</span><Link href="/artist-studio">Découvrir l’espace artiste <ArrowUpRight size={14} aria-hidden="true"/></Link></footer>
  </section>;
 }

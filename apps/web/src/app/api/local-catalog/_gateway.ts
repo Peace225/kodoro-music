@@ -1,3 +1,4 @@
+import {isCatalogMarket} from "../../../features/catalog/data/catalog-market";
 import {
   catalogSchemas,
   catalogIdSchema,
@@ -7,7 +8,7 @@ import {
 } from "../../../features/catalog/services/catalog-contract";
 
 const RELEASE_KEYS = [
-  "page", "limit", "type", "q", "genre", "artist",
+  "page", "limit", "type", "q", "genre", "artist", "country",
 ];
 
 const LIST_KEYS = ["page", "limit", "q"];
@@ -102,6 +103,10 @@ export function resolveCatalogTarget(
         break;
 
       case "artists":
+        endpoint = resource;
+        path = resource;
+        allowed = [...LIST_KEYS,"country"];
+        break;
       case "genres":
       case "search":
         endpoint = resource;
@@ -188,6 +193,7 @@ export function resolveCatalogTarget(
       }
     }
 
+    if (key === "country" && !isCatalogMarket(value)) return {ok:false,status:400};
     if (key === "genre" || key === "artist") {
       if (!catalogSlugSchema.safeParse(value).success) {
         return { ok: false, status: 400 };

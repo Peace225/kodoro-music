@@ -1,3 +1,4 @@
+import type {CatalogMarket} from "./catalog-market";
 export type ReleaseType =
   | "SINGLE"
   | "EP"
@@ -14,6 +15,7 @@ export interface CatalogQuery extends Pagination {
   q: string | null;
   genre: string | null;
   artist: string | null;
+  country?: CatalogMarket;
 }
 
 export interface CatalogPage<T> {

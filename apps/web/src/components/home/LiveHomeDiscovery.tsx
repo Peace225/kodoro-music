@@ -4,6 +4,8 @@ import Link from "next/link";
 import {useEffect,useState} from "react";
 import {motion,useReducedMotion} from "framer-motion";
 import {ArrowUpRight,Music2,RefreshCw,AudioLines} from "lucide-react";
+import {CatalogMarketFilter} from "@/features/catalog/components/CatalogMarketFilter";
+import {CATALOG_MARKETS,type MarketFilter} from "@/features/catalog/data/catalog-market";
 import {catalogApi,CatalogApiError} from "@/features/catalog/services/catalog-api";
 import type {CatalogRelease,CatalogReleaseType} from "@/features/catalog/services/catalog-contract";
 
@@ -16,7 +18,7 @@ import {PublicExcerptButton} from "@/features/catalog/components/PublicExcerptBu
 type Filter="ALL"|CatalogReleaseType;
 type HomeArtist={id:string;slug:string;name:string};
 type HomeRelease={release:CatalogRelease;artists:string[];artistLinks:HomeArtist[];recordingId:string|null};
-type Result={filter:Filter;genre:string;status:"ready";items:HomeRelease[]}|{filter:Filter;genre:string;status:"failed"};
+type Result={filter:Filter;genre:string;country:MarketFilter;status:"ready";items:HomeRelease[]}|{filter:Filter;genre:string;country:MarketFilter;status:"failed"};
 type HomeGenre={id:string;slug:string;name:string};
 const filters:Array<{value:Filter;label:string}>=[
  {value:"ALL",label:"Tout"},{value:"SINGLE",label:"Singles"},{value:"EP",label:"EP"},{value:"ALBUM",label:"Albums"},
@@ -48,8 +50,8 @@ function DiscoveryCharts({artists}:{artists:HomeArtist[]}){
  </section>;
 }
 
-async function loadLatest(filter:Filter,genre:string,signal:AbortSignal):Promise<HomeRelease[]>{
- const listing=await catalogApi.releases({page:1,limit:8,...(filter==="ALL"?{}:{type:filter}),...(genre?{genre}:{})},signal);
+async function loadLatest(filter:Filter,genre:string,country:MarketFilter,signal:AbortSignal):Promise<HomeRelease[]>{
+ const listing=await catalogApi.releases({page:1,limit:8,...(filter==="ALL"?{}:{type:filter}),...(genre?{genre}:{}),...(country?{country}:{})},signal);
  // Resolve credit information from the same public views. A source withdrawn
  // between listing and detail must not be shown. Never query draft/audio storage.
  const items=await Promise.all(listing.items.map(async (release):Promise<HomeRelease|null>=>{
@@ -70,6 +72,7 @@ export function LiveHomeDiscovery(){
  const reduced=useReducedMotion();
  const [filter,setFilter]=useState<Filter>("ALL");
  const [genre,setGenre]=useState("");
+ const [country,setCountry]=useState<MarketFilter>("");
  const [genres,setGenres]=useState<HomeGenre[]|null>(null),[genreError,setGenreError]=useState(false);
  const [result,setResult]=useState<Result|null>(null);
  const [revision,setRevision]=useState(0);
@@ -85,10 +88,10 @@ export function LiveHomeDiscovery(){
    if(disposed||active)return;
    const request=new AbortController();
    active=request;
-   void loadLatest(filter,genre,request.signal).then(items=>{
-    if(!disposed&&!request.signal.aborted)setResult({filter,genre,status:"ready",items});
+   void loadLatest(filter,genre,country,request.signal).then(items=>{
+    if(!disposed&&!request.signal.aborted)setResult({filter,genre,country,status:"ready",items});
    }).catch(()=>{
-    if(!disposed&&!request.signal.aborted)setResult({filter,genre,status:"failed"});
+    if(!disposed&&!request.signal.aborted)setResult({filter,genre,country,status:"failed"});
    }).finally(()=>{if(active===request)active=null;});
   }
   function refreshVisible(){if(document.visibilityState!=="hidden")refresh();}
@@ -102,16 +105,18 @@ export function LiveHomeDiscovery(){
    window.removeEventListener("focus",refreshVisible);
    document.removeEventListener("visibilitychange",refreshVisible);
   };
- },[filter,genre,revision]);
- const current=result?.filter===filter&&result.genre===genre?result:null;
+ },[filter,genre,country,revision]);
+ const current=result?.filter===filter&&result.genre===genre&&result.country===country?result:null;
  const rows=current?.status==="ready"?current.items:[];
  const spotlight=rows[0];
  const artists=[...new Map(rows.flatMap(r=>r.artistLinks).map(a=>[a.id,a])).values()].slice(0,8);
  return <div className={styles.discoveryRoot}>
   <div className={styles.welcome}>
-   <div><p>RCA · AFRIQUE CENTRALE</p><span>Nos rythmes. Nos talents. Notre avenir.</span></div>
+   <div><p>{country?CATALOG_MARKETS[country].name+" · "+CATALOG_MARKETS[country].region:"CENTRAFRIQUE · CÔTE D’IVOIRE"}</p><span>Nos rythmes. Nos talents. Notre avenir.</span></div>
    <Link href="/artist-studio" className={styles.joinLink}>Un espace pour les artistes <ArrowUpRight size={15}/></Link>
   </div>
+  <CatalogMarketFilter compact value={country} onChange={next=>{if(next!==country){setResult(null);setCountry(next);}}}/>
+  <div className={styles.featuredRow}>
   <section aria-label="À la une" className={styles.hero}>
    <motion.div key={spotlight?.release.id??"empty"} initial={reduced?false:{opacity:0,y:9}} animate={{opacity:1,y:0}} transition={{duration:reduced?0:.35}} className={styles.heroContent}>
     <span className={styles.kicker}><span className={styles.dot}/> {spotlight?"NOUVELLE SORTIE À LA UNE":"DÉCOUVRIR KÖDÖRÖ MUSIC"}</span>
@@ -124,14 +129,8 @@ export function LiveHomeDiscovery(){
    </motion.div>
    <div className={styles.heroArt}><RhythmArtwork seed={spotlight?.release.id??"kodoro"} hero label={spotlight?labels[spotlight.release.type]:"KÖDÖRÖ"}/></div>
   </section>
-  <HomeCharts artists={artists}/>
-  <section aria-label="Explorer les genres" className={styles.genreSection}>
-   <div className={styles.sectionHeader}><div><span>VOYAGE MUSICAL</span><h2>Explorer par genre</h2></div><Link href="/catalog" className={styles.textLink}>Tous les genres <ArrowUpRight size={15}/></Link></div>
-   {genreError?<p className={styles.metadata}>Les genres sont momentanément indisponibles.</p>:genres===null?<p className={styles.metadata}>Chargement des genres…</p>:genres.length===0?<p className={styles.metadata}>Les genres du catalogue apparaîtront ici lorsqu’ils seront renseignés.</p>:<div className={styles.genreGrid}>
-    <button type="button" aria-pressed={!genre} onClick={()=>{if(genre){setResult(null);setGenre("");}}}><Music2 size={18}/><span>Tous</span></button>
-    {genres.map((item,index)=><button key={item.id} type="button" data-tone={index%3} aria-pressed={genre===item.slug} onClick={()=>{setResult(null);setGenre(genre===item.slug?"":item.slug);}}><AudioLines size={18}/><span>{item.name}</span></button>)}
-   </div>}
-  </section>
+  <DiscoveryCharts artists={artists}/>
+  </div>
   <section aria-label="Nouvelles sorties" aria-busy={!current} className={styles.newReleases}>
    <div className={styles.sectionHeader}>
     <div>
@@ -168,6 +167,13 @@ export function LiveHomeDiscovery(){
     </motion.article>)}
    </div>}
   </section>
-  <DiscoveryCharts artists={artists}/>
+  <HomeCharts artists={artists}/>
+  <section aria-label="Explorer les genres" className={styles.genreSection}>
+   <div className={styles.sectionHeader}><div><span>VOYAGE MUSICAL</span><h2>Explorer par genre</h2></div><Link href="/catalog" className={styles.textLink}>Tous les genres <ArrowUpRight size={15}/></Link></div>
+   {genreError?<p className={styles.metadata}>Les genres sont momentanément indisponibles.</p>:genres===null?<p className={styles.metadata}>Chargement des genres…</p>:genres.length===0?<p className={styles.metadata}>Les genres du catalogue apparaîtront ici lorsqu’ils seront renseignés.</p>:<div className={styles.genreGrid}>
+    <button type="button" aria-pressed={!genre} onClick={()=>{if(genre){setResult(null);setGenre("");}}}><Music2 size={18}/><span>Tous</span></button>
+    {genres.map((item,index)=><button key={item.id} type="button" data-tone={index%3} aria-pressed={genre===item.slug} onClick={()=>{setResult(null);setGenre(genre===item.slug?"":item.slug);}}><AudioLines size={18}/><span>{item.name}</span></button>)}
+   </div>}
+  </section>
  </div>;
 }

@@ -71,6 +71,13 @@ export class CatalogRepository {
             AND a.slug = ${query.artist}::text
           )
         )
+        AND (
+          ${query.country ?? null}::text IS NULL OR EXISTS (
+            SELECT 1 FROM kodoro_catalog.public_release_artists credit
+            JOIN kodoro_catalog.public_artists artist ON artist.id=credit.artist_id
+            WHERE credit.release_id=r.id AND artist.country_code=${query.country ?? null}::text
+          )
+        )
         ORDER BY r.published_at DESC, r.id ASC
         LIMIT ${query.limit + 1}::integer
         OFFSET ${query.offset}::integer
@@ -147,6 +154,9 @@ export class CatalogRepository {
             lower(stage_name),
             lower(${query.q}::text)
           ) > 0
+        )
+        AND (
+          ${query.country ?? null}::text IS NULL OR country_code=${query.country ?? null}::text
         )
         ORDER BY lower(stage_name), id
         LIMIT ${query.limit + 1}::integer

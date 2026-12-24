@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { BRAND } from "@/config/brand";
 import { Inter } from "next/font/google";
 import "./globals.css";
+import {ThemeBootstrap} from "@/components/theme/ThemeBootstrap";
 import { ApplicationExperience } from "@/components/layout/ApplicationExperience";
 import { getLocalPhoneRegistrationConfig } from "@/features/auth/data/local-phone-registration";
 
@@ -23,10 +24,11 @@ export default function RootLayout({
   if (!children) return null;
 
   return (
-    <html lang="fr" className="dark">
+    <html lang="fr" className="dark" data-kodoro-theme="dark" suppressHydrationWarning>
       <body
         className={`${inter.className} bg-zinc-950 text-zinc-100 antialiased min-h-screen flex flex-col`}
       >
+        <ThemeBootstrap />
         <ApplicationExperience listenerEnabled={getLocalPhoneRegistrationConfig() !== null}>
           {children}
         </ApplicationExperience>

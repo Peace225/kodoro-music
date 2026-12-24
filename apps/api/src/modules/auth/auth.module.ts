@@ -64,6 +64,10 @@ import { StaffArtistPreviewController } from "./staff-artist-preview.controller"
 import { StaffArtistPreviewService } from "./services/staff-artist-preview.service";
 import { StaffPromotionController } from "./staff-promotion.controller";
 import { StaffPromotionService } from "./services/staff-promotion.service";
+import { StaffCommissionController } from "./staff-commission.controller";
+import { StaffCommissionService } from "./services/staff-commission.service";
+import { StaffFinanceController } from "./staff-finance.controller";
+import { StaffFinanceService } from "./services/staff-finance.service";
 import { StaffAccountsController } from "./staff-accounts.controller";
 import { StaffAccountsService } from "./services/staff-accounts.service";
 import { OfficialPreviewController } from "./official-preview.controller";
@@ -88,7 +92,7 @@ import {LocalPublicPreviewService} from "./services/local-public-preview.service
 
 @Module({
   imports: [DatabaseModule, ThrottlerModule.forRoot([{ ttl: 60_000, limit: 20 }])],
-  controllers: [PhoneRegistrationController, ListenerExpressController, ListenerProfileController, ListenerSettingsController, ListenerFavoritesController, ListenerPlaylistsController, ListenerHistoryController, ArtistAccessController, ArtistDraftsController, ArtistAudioController, ArtistPreviewController, ArtistAccountController, ReleaseReviewController, ReleaseCommerceController, ListenerPurchasesController, ArtistMobileMoneyController, ArtistRevenueController, ArtistPromotionController, LocalStaffController, OfficialCatalogController, StaffAccountsController, OfficialPreviewController, StaffPromotionController, StaffReleaseController, StaffArtistPreviewController, LocalPublicationController, LocalOfferController, LocalTestPurchaseController, PurchasedAudioController, LocalPreviewPermissionController, LocalPublicPreviewController],
+  controllers: [PhoneRegistrationController, ListenerExpressController, ListenerProfileController, ListenerSettingsController, ListenerFavoritesController, ListenerPlaylistsController, ListenerHistoryController, ArtistAccessController, ArtistDraftsController, ArtistAudioController, ArtistPreviewController, ArtistAccountController, ReleaseReviewController, ReleaseCommerceController, ListenerPurchasesController, ArtistMobileMoneyController, ArtistRevenueController, ArtistPromotionController, LocalStaffController, OfficialCatalogController, StaffAccountsController, StaffFinanceController, StaffCommissionController, OfficialPreviewController, StaffPromotionController, StaffReleaseController, StaffArtistPreviewController, LocalPublicationController, LocalOfferController, LocalTestPurchaseController, PurchasedAudioController, LocalPreviewPermissionController, LocalPublicPreviewController],
 
   providers: [
     PasswordService,
@@ -119,6 +123,7 @@ import {LocalPublicPreviewService} from "./services/local-public-preview.service
     LocalStaffService,
     OfficialCatalogService,
     StaffAccountsService,
+    StaffFinanceService, StaffCommissionService,
     OfficialPreviewService,
     StaffPromotionService,
     StaffReleaseService,

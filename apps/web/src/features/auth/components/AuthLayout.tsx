@@ -1,4 +1,5 @@
 import Link from "next/link";
+import {ThemeToggle} from "@/components/theme/ThemeToggle";
 import {
   AudioLines,
   ArrowLeft,
@@ -26,6 +27,8 @@ export default function AuthLayout({
           </span>
         </Link>
 
+        <div className="flex items-center gap-3">
+        <ThemeToggle/>
         <Link href="/"
           className="flex items-center gap-2 text-sm
           text-zinc-400 hover:text-white">
@@ -33,6 +36,7 @@ export default function AuthLayout({
           <ArrowLeft size={16} />
           <span className="hidden sm:inline">Retour à l&apos;accueil</span>
         </Link>
+        </div>
       </header>
 
       <div className="mx-auto grid max-w-[1600px]

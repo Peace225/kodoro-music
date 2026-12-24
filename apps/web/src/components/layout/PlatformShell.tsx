@@ -31,7 +31,7 @@ export function PlatformShell({
   const authLayout = [
     "/login",
     "/register",
-  ].includes(pathname);
+  ].some((route) => pathname === route || pathname.startsWith(`${route}/`));
 
   if (authLayout) {
     return (

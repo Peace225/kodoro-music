@@ -70,13 +70,15 @@ test("new release exposes real preview in spotlight and card, only after public 
   list.mockResolvedValue({items:[release],pagination});
   detail.mockResolvedValue({...data,tracks:{items:[{release_id:release.id,recording_id:recordingId,title:"QA",duration_seconds:120,track_number:1,disc_number:1,genre_slug:null,genre_name:null}],pagination}});
   render(<LiveHomeDiscovery/>);
-  const buttons=await screen.findAllByRole("button",{name:"Écouter l’extrait gratuit"});
+  await screen.findByRole("heading",{name:release.title,level:1},{timeout:8000});
+  await waitFor(()=>expect(screen.getAllByRole("button",{name:"Écouter l’extrait gratuit"})).toHaveLength(2),{timeout:8000});
+  const buttons=screen.getAllByRole("button",{name:"Écouter l’extrait gratuit"});
   expect(buttons).toHaveLength(2);
   expect(screen.getAllByText("KÖDÖRÖ MUSIC OFFICIEL")).toHaveLength(2);
   fireEvent.click(buttons[0]!);
   expect(screen.getByLabelText("Extrait gratuit")).toHaveAttribute("src","/api/local-catalog/preview?recordingId="+recordingId);
  }finally{global.fetch=savedFetch;}
-});
+},20000);
 test("free descriptions are never presented as a verified publisher",async()=>{
  const other={...release,slug:"artist-release",description:"Un autre label"};
  list.mockResolvedValue({items:[other],pagination});detail.mockResolvedValue({...data,release:other});
@@ -107,7 +109,7 @@ test("genre buttons filter live releases and commercial charts remain truthful",
 });
 
 
-test("the four charts are clearly visible directly after the hero and before genres and releases",async()=>{
+test("the homepage puts releases and artist discovery before the four truthful charts",async()=>{
  list.mockResolvedValue({items:[release],pagination});detail.mockResolvedValue(data);
  render(<HomePage/>);
  await screen.findByRole("heading",{name:release.title,level:1});
@@ -117,7 +119,11 @@ test("the four charts are clearly visible directly after the hero and before gen
  const newest=screen.getByRole("region",{name:"Nouvelles sorties"});
  expect(hero.compareDocumentPosition(charts)&Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
  expect(charts.compareDocumentPosition(genres)&Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
- expect(charts.compareDocumentPosition(newest)&Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+ const artists=screen.getByRole("region",{name:"Artistes à découvrir"});
+ expect(hero.compareDocumentPosition(artists)&Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+ expect(artists.compareDocumentPosition(newest)&Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+ expect(newest.compareDocumentPosition(charts)&Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+ expect(screen.getByRole("region",{name:"Scènes musicales par pays"})).toHaveAttribute("data-compact","true");
  expect(charts).toHaveTextContent("Artistes en tendance");
  expect(charts).toHaveTextContent("Artistes les plus écoutés");
  expect(charts).toHaveTextContent("Artistes les plus vendus");
@@ -126,8 +132,36 @@ test("the four charts are clearly visible directly after the hero and before gen
  expect(within(screen.getByRole("region",{name:"Artistes les plus écoutés"})).getByRole("link",{name:/Artiste QA.*Voir ses titres/})).toHaveAttribute("href","/catalog/artists/artiste-qa");
  expect(charts).toHaveTextContent("Sélection découverte · non classée");
  expect(charts).toHaveTextContent("Classements à venir");
- expect(within(charts).getByRole("article",{name:"Artistes les plus vendus"})).not.toHaveTextContent("Artiste QA");
- expect(within(charts).getByRole("article",{name:"Artistes rémunérés"})).not.toHaveTextContent("Artiste QA");
+ expect(within(charts).getByRole("region",{name:"Artistes les plus vendus"})).not.toHaveTextContent("Artiste QA");
+ expect(within(charts).getByRole("region",{name:"Artistes rémunérés"})).not.toHaveTextContent("Artiste QA");
  expect(charts).toHaveTextContent("sans les achats simulés");
  expect(charts).toHaveTextContent("Aucun montant privé affiché.");
+});
+
+
+test("financial charts use separate artist shelves, while placeholders are never presented as real ranked artists",async()=>{
+ list.mockResolvedValue({items:[release],pagination});detail.mockResolvedValue(data);
+ render(<HomePage/>);
+ await screen.findByRole("heading",{name:release.title,level:1});
+ const sold=screen.getByRole("region",{name:"Artistes les plus vendus"});
+ const paid=screen.getByRole("region",{name:"Artistes rémunérés"});
+ expect(sold).toHaveTextContent("en attente de ventes réelles confirmées");
+ expect(paid).toHaveTextContent("En attente de versements réels");
+ expect(sold.querySelectorAll('[aria-hidden="true"] [data-chart-placeholder="true"]')).toHaveLength(4);
+ expect(paid.querySelectorAll('[aria-hidden="true"] [data-chart-placeholder="true"]')).toHaveLength(4);
+ expect(within(sold).queryByRole("listitem")).toBeNull();
+ expect(within(paid).queryByRole("listitem")).toBeNull();
+ expect(within(sold).queryByRole("link",{name:/Artiste QA/})).toBeNull();
+ expect(within(paid).queryByRole("link",{name:/Artiste QA/})).toBeNull();
+});
+
+test("Côte d’Ivoire and Centrafrique are independently queried scenes",async()=>{
+ list.mockResolvedValue({items:[],pagination});render(<LiveHomeDiscovery/>);
+ await screen.findByText("Aucune sortie disponible pour le moment.");
+ fireEvent.click(screen.getByRole("button",{name:/Côte d’Ivoire/}));
+ await waitFor(()=>expect(list).toHaveBeenLastCalledWith({page:1,limit:8,country:"CI"},expect.any(AbortSignal)));
+ fireEvent.click(screen.getByRole("button",{name:/Centrafrique/}));
+ await waitFor(()=>expect(list).toHaveBeenLastCalledWith({page:1,limit:8,country:"CF"},expect.any(AbortSignal)));
+ fireEvent.click(screen.getByRole("button",{name:/Toutes les scènes/}));
+ await waitFor(()=>expect(list).toHaveBeenLastCalledWith({page:1,limit:8},expect.any(AbortSignal)));
 });

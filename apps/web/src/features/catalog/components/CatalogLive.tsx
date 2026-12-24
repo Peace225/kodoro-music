@@ -1,6 +1,8 @@
 "use client";
 
 import Link from "next/link";
+import {CatalogMarketFilter} from "./CatalogMarketFilter";
+import {marketLabel,type MarketFilter} from "../data/catalog-market";
 
 import { useEffect, useState } from "react";
 import type { FormEvent } from "react";
@@ -77,6 +79,7 @@ async function loadListing(
   tab: Tab,
   query: string,
   genre: string,
+  country: MarketFilter,
   page: number,
   signal: AbortSignal
 ): Promise<Listing> {
@@ -84,6 +87,7 @@ async function loadListing(
     page,
     limit: 20,
     ...(query ? { q: query } : {}),
+    ...(country?{country}:{}),
   };
 
   if (tab === "artists") {
@@ -193,7 +197,7 @@ function ArtistCard({
 
         {artist.country_code && (
           <p className="mt-1 text-xs text-zinc-400">
-            {artist.country_code}
+            {marketLabel(artist.country_code)}
           </p>
         )}
 
@@ -217,6 +221,7 @@ export function CatalogLive() {
   const [searchError, setSearchError] = useState("");
 
   const [genre, setGenre] = useState("");
+  const [country,setCountry]=useState<MarketFilter>("");
   const [page, setPage] = useState(1);
   const [retry, setRetry] = useState(0);
 
@@ -230,7 +235,7 @@ export function CatalogLive() {
     useState<LoadState<CatalogResponse<"genres">> | null>(null);
 
   const listingKey = JSON.stringify([
-    tab, query, genre, page, retry,
+    tab, query, genre, country, page, retry,
   ]);
 
   const genreKey = JSON.stringify([
@@ -244,6 +249,7 @@ export function CatalogLive() {
       tab,
       query,
       genre,
+      country,
       page,
       controller.signal
     ).then((data) => {
@@ -265,7 +271,7 @@ export function CatalogLive() {
     });
 
     return () => controller.abort();
-  }, [tab, query, genre, page, retry, listingKey]);
+  }, [tab, query, genre, country, page, retry, listingKey]);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -349,6 +355,7 @@ export function CatalogLive() {
     clearSearch();
     setGenre("");
     setTab("all");
+    setCountry("");
   }
 
   return (
@@ -371,6 +378,7 @@ export function CatalogLive() {
         </p>
       </section>
 
+      <CatalogMarketFilter value={country} onChange={next=>{setCountry(next);setPage(1);}}/>
       <section className="space-y-4" id="search">
         <form
           onSubmit={submitSearch}

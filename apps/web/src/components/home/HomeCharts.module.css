@@ -14,3 +14,9 @@
 @media(max-width:680px){.root{padding:13px;border-radius:19px}.grid{grid-template-columns:1fr}.card{padding:13px}}
 
 .shelfSection{min-width:0;display:grid;gap:8px;padding:12px 0 5px;border-top:1px solid #ffffff12}.shelfHeading{display:flex;justify-content:space-between;align-items:flex-end;gap:8px;flex-wrap:wrap}.shelfHeading h3{font-size:clamp(19px,2.4vw,25px);line-height:1.2;font-weight:900;margin:4px 0}.shelfHeading a{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:750;color:#ffc18d;white-space:nowrap}.shelfHeading a:focus-visible{outline:2px solid #ffc18d;outline-offset:3px}.chartMark{display:flex;align-items:center;gap:5px;font-size:10px;font-weight:850;color:#ffbd85;letter-spacing:.1em}.shelfNote{font-size:11px;color:#c3b8b0;line-height:1.45}
+
+:global(html[data-kodoro-theme="light"]) .root{background:radial-gradient(ellipse at 0 0,#f8dfca,transparent 45%),var(--kd-surface);border-color:var(--kd-line)}
+:global(html[data-kodoro-theme="light"]) .eyebrow,:global(html[data-kodoro-theme="light"]) .chartMark,:global(html[data-kodoro-theme="light"]) .shelfHeading a,:global(html[data-kodoro-theme="light"]) .footer a{color:#a44219}
+:global(html[data-kodoro-theme="light"]) .intro,:global(html[data-kodoro-theme="light"]) .shelfNote,:global(html[data-kodoro-theme="light"]) .footer{color:var(--kd-muted)}
+:global(html[data-kodoro-theme="light"]) .status{background:#f2e7dc;border-color:#dfcdbb;color:#744629}
+:global(html[data-kodoro-theme="light"]) .shelfSection{border-color:var(--kd-line)}

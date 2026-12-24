@@ -347,3 +347,10 @@ describe("Next.js local hostname normalization", () => {
     expect(fetcher).not.toHaveBeenCalled();
   });
 });
+
+test("country filters are explicit, validated and endpoint-scoped",()=>{
+ expect(resolveCatalogTarget(["releases"],new URLSearchParams("country=CI")).ok).toBe(true);
+ expect(resolveCatalogTarget(["artists"],new URLSearchParams("country=CF")).ok).toBe(true);
+ for(const path of [["genres"],["search"],["artists","artiste-qa"]])expect(resolveCatalogTarget(path,new URLSearchParams("country=CI&q=afro")).ok).toBe(false);
+ for(const query of ["country=CI&country=CF","country=FR","country=ci","country=CI%27"])expect(resolveCatalogTarget(["releases"],new URLSearchParams(query)).ok).toBe(false);
+});

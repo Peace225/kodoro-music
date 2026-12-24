@@ -78,6 +78,9 @@ test("audio staff sees only its permitted navigation and no member directory",as
  expect(screen.getByRole("button",{name:"Audios"})).toBeInTheDocument();
  expect(screen.queryByRole("button",{name:"Tarifs"})).not.toBeInTheDocument();
  expect(screen.queryByRole("button",{name:"Promotion"})).not.toBeInTheDocument();
+ expect(screen.queryByRole("button",{name:"Ventes & trésorerie"})).not.toBeInTheDocument();
+ expect(screen.queryByRole("button",{name:"Commissions & répartition"})).not.toBeInTheDocument();
+ expect(screen.queryByRole("button",{name:"Marchés & devises"})).not.toBeInTheDocument();
  fireEvent.click(screen.getByRole("button",{name:"Accès staff"}));
  expect(screen.queryByRole("button",{name:"Créer le compte staff"})).not.toBeInTheDocument();
 });
@@ -106,4 +109,34 @@ test("super-admin changes only a future service tariff",async()=>{
   expect(await screen.findByText(/1\s200 FCFA/)).toBeInTheDocument();
   expect(JSON.parse(backend.mock.calls[1][1].body)).toEqual({action:"UPDATE_TARIFF",service:"BOOST_7D",amount:1200,expectedRevision:"cccccccc-cccc-4ccc-8ccc-cccccccccccc"});
  }finally{confirm.mockRestore();}
+});
+
+
+test("finance role sees finance and tariffs, never artist moderation",async()=>{
+ const summary={currency:"XAF",simulation:{offersEnabled:"0",purchases:"0",activeRights:"0",simulatedGross:"0",charged:"0"},ledger:{sales:"0",reversed:"0",gross:"0",fees:"0",taxes:"0",commission:"0",artistNet:"0",pending:"0",available:"0"},unverifiedBeneficiaries:"0",withdrawalThreshold:5000,paymentEnabled:false,payoutEnabled:false};
+ backend.mockResolvedValueOnce(response(200,{...report,role:"FINANCE_MANAGER",staffMembers:[],requests:[],drafts:[],priceEditingEnabled:false})).mockResolvedValueOnce(response(200,summary));
+ render(<StaffDashboardPage/>);
+ fireEvent.click(await screen.findByRole("button",{name:"Ventes & trésorerie"}));
+ expect(await screen.findByRole("region",{name:"Achats de démonstration"})).toBeInTheDocument();
+ expect(screen.queryByRole("button",{name:"Artistes & projets"})).not.toBeInTheDocument();
+ expect(backend.mock.calls[1][0]).toBe("/api/local-staff/finance");
+ expect(screen.queryByRole("button",{name:"Commissions & répartition"})).not.toBeInTheDocument();
+ expect(screen.queryByRole("button",{name:"Marchés & devises"})).not.toBeInTheDocument();
+});
+
+test("only super-admin has central policy navigation",async()=>{
+ backend.mockResolvedValueOnce(response(200,report)).mockResolvedValueOnce(response(200,{currency:"XAF",mode:"LOCAL_PLANNING",paymentEnabled:false,payoutEnabled:false,history:[{version:1,platformPercent:20,artistPercent:80,withdrawalThreshold:5000,recordedAt:"2026-12-24T14:35:00.000Z",recordedBy:"Initialisation"}]}));
+ render(<StaffDashboardPage/>);
+ fireEvent.click(await screen.findByRole("button",{name:"Commissions & répartition"}));
+ expect(await screen.findByLabelText("Commission KÖDÖRÖ (%)")).toHaveValue(20);
+ expect(backend.mock.calls[1][0]).toBe("/api/local-staff/commission");
+});
+
+test("market registry is visible to super-admin and currencies remain separate",async()=>{
+ backend.mockResolvedValueOnce(response(200,report));render(<StaffDashboardPage/>);
+ fireEvent.click(await screen.findByRole("button",{name:"Marchés & devises"}));
+ expect(await screen.findByRole("heading",{name:"Stratégie multi-pays"})).toBeInTheDocument();
+ expect(screen.getByRole("heading",{name:"Côte d’Ivoire"})).toBeInTheDocument();
+ expect(screen.getByRole("heading",{name:"Centrafrique"})).toBeInTheDocument();
+ expect(screen.getByText(/Ventes et retraits XOF en préparation/)).toBeInTheDocument();
 });

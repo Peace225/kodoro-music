@@ -25,3 +25,6 @@
 .foot{font-size:11px;line-height:1.5;opacity:.75;margin:12px 0 0}
 @media(max-width:700px){.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.columns{grid-template-columns:1fr}.rules{padding:14px}.badge{margin-left:0}}
 @media(prefers-reduced-motion:reduce){.details summary svg{transition:none}}
+
+:global(html[data-kodoro-theme="light"]) .rules{--accent:#a44219}
+:global(html[data-kodoro-theme="light"]) .accept h4 svg{color:#127045}

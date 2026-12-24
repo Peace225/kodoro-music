@@ -426,3 +426,12 @@ describe("Real music catalog interface", () => {
     )).toBeInTheDocument();
   });
 });
+
+test("public catalogue forwards market filters to artists and releases",async()=>{
+ api.releases.mockResolvedValue(pageOf<CatalogRelease>());api.genres.mockResolvedValue(pageOf<CatalogGenre>([],1,false,12));api.artists.mockResolvedValue(pageOf<CatalogArtist>());
+ render(<CatalogLive/>);
+ fireEvent.click(screen.getByRole("button",{name:/Côte d’Ivoire/}));
+ await waitFor(()=>expect(api.releases).toHaveBeenLastCalledWith({page:1,limit:20,country:"CI"},expect.any(AbortSignal)));
+ fireEvent.click(screen.getByRole("button",{name:"Artistes"}));
+ await waitFor(()=>expect(api.artists).toHaveBeenLastCalledWith({page:1,limit:20,country:"CI"},expect.any(AbortSignal)));
+});

@@ -6,3 +6,15 @@
 .card strong{font-size:14px;font-weight:800;overflow-wrap:anywhere;line-height:1.25}.subtitle{font-size:11px;color:#c5bdb8;line-height:1.3}.empty{display:flex;align-items:center;gap:10px;border:1px dashed #ffffff24;border-radius:13px;background:#171718;padding:16px;color:#d0c7c1;font-size:12px}.empty svg{color:#ffbd85;flex:none}
 @media(max-width:620px){.rail{grid-auto-columns:clamp(125px,40%,160px);gap:6px}.card{padding:8px}.open{opacity:1;transform:none}.controls{display:flex}}
 @media(prefers-reduced-motion:reduce){.card,.open{transition:none}}
+
+.placeholderShelf{display:grid;gap:4px;min-width:0}.placeholderShelf .rail{overflow-x:auto;scrollbar-width:none;padding-bottom:4px}.placeholderCard{padding:10px;display:grid;gap:8px;min-width:0;border-radius:16px}.placeholderPortrait{width:100%;aspect-ratio:1;display:grid;place-items:center;border-radius:50%;border:1px dashed #ffffff25;background:radial-gradient(circle at 35% 30%,#3d322b,#252426 60%,#181719);color:#a99b90}.placeholderLine,.placeholderLineShort{height:7px;border-radius:6px;background:#ffffff11}.placeholderLine{width:72%}.placeholderLineShort{width:49%}.placeholderCaption{font-size:12px;line-height:1.5;color:#d6ccc3;padding:0 12px 8px}.placeholderShelf .placeholderCard{opacity:.8}
+
+:global(html[data-kodoro-theme="light"]) .card{color:var(--kd-text)}
+:global(html[data-kodoro-theme="light"]) .card:hover,:global(html[data-kodoro-theme="light"]) .card:focus-visible{background:var(--kd-hover)}
+:global(html[data-kodoro-theme="light"]) .subtitle,:global(html[data-kodoro-theme="light"]) .placeholderCaption{color:var(--kd-muted)}
+:global(html[data-kodoro-theme="light"]) .controls button{background:#f2eae0;color:var(--kd-text);border-color:var(--kd-line)}
+:global(html[data-kodoro-theme="light"]) .controls button:hover{background:var(--kd-hover)}
+:global(html[data-kodoro-theme="light"]) .empty{background:#f7f0e7;color:var(--kd-muted);border-color:#d9c9b9}
+:global(html[data-kodoro-theme="light"]) .empty svg{color:#a44219}
+:global(html[data-kodoro-theme="light"]) .placeholderPortrait{background:radial-gradient(circle at 35% 30%,#f1e3d4,#eee7de 60%,#ddd2c6);border-color:#cdbda9;color:#8d7e6e}
+:global(html[data-kodoro-theme="light"]) .placeholderLine,:global(html[data-kodoro-theme="light"]) .placeholderLineShort{background:#dbd0c3}

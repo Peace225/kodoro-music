@@ -1,8 +1,12 @@
 "use client";
+import {ThemeToggle} from "@/components/theme/ThemeToggle";
+import {StaffMarketsPanel} from "./StaffMarketsPanel";
+import {StaffCommissionPanel} from "./StaffCommissionPanel";
+import {StaffFinancePanel} from "./StaffFinancePanel";
 import {useEffect,useRef,useState} from "react";
 import Link from "next/link";
 import {AnimatePresence,motion,useReducedMotion} from "framer-motion";
-import {Activity,ArrowLeft,ArrowRight,AudioLines,CheckCircle2,ChevronRight,Eye,EyeOff,Headphones,LayoutDashboard,LockKeyhole,LogOut,Music2,RefreshCw,ShieldCheck,Sparkles,Tag,Inbox,FileAudio,UsersRound,Disc3,Menu,X,Settings2} from "lucide-react";
+import {Activity,ArrowLeft,ArrowRight,AudioLines,CheckCircle2,ChevronRight,Eye,EyeOff,Headphones,LayoutDashboard,LockKeyhole,LogOut,Music2,RefreshCw,ShieldCheck,Sparkles,Tag,Inbox,FileAudio,UsersRound,Disc3,Menu,X,Settings2,Wallet} from "lucide-react";
 import {parseStaffDashboard,staffKey,staffLabel,parseStaffMember,managedRole,STAFF_ROLES,ROLE_NAMES,parseStaffTariff,validServiceAmount,type StaffTariff,type StaffAction,type ManagedRole,type StaffDashboard,type StaffMember} from "../services/local-staff-contract";
 import {LocalPublicationPanel} from "./LocalPublicationPanel";
 import {StaffReleasePanel} from "./StaffReleasePanel";
@@ -15,9 +19,9 @@ const names={ASSISTED_PUBLICATION:"Publication assistée",BOOST_7D:"Boost de vis
 const descriptions={ASSISTED_PUBLICATION:"Accompagnement éditorial officiel",BOOST_7D:"Mise en avant pendant 7 jours",CAMPAIGN_30D:"Visibilité pendant 30 jours"} as const;
 const money=(n:number)=>n.toLocaleString("fr-FR")+" FCFA";
 type StaffState="loading"|"guest"|"ready"|"unavailable";
-type Section="overview"|"artists"|"audio"|"official"|"promotion"|"pricing"|"security"|"officialCatalog"|"artistRequests"|"listeners"|"releaseReview"|"localPublication";
+type Section="overview"|"artists"|"audio"|"official"|"promotion"|"pricing"|"security"|"officialCatalog"|"artistRequests"|"listeners"|"releaseReview"|"localPublication"|"finance"|"commission"|"markets";
 const groups=[
- {label:"Pilotage",items:[{id:"overview",label:"Vue d’ensemble",Icon:LayoutDashboard}]},
+ {label:"Pilotage",items:[{id:"overview",label:"Vue d’ensemble",Icon:LayoutDashboard},{id:"markets",label:"Marchés & devises",Icon:Settings2}]},
  {label:"Gestion musicale",items:[
   {id:"artists",label:"Artistes & projets",Icon:UsersRound},
   {id:"artistRequests",label:"Demandes artistes",Icon:Inbox},
@@ -31,16 +35,17 @@ const groups=[
   {id:"pricing",label:"Tarifs",Icon:Tag},
   {id:"promotion",label:"Promotion",Icon:Sparkles}
  ]},
+ {label:"Finance & revenus",items:[{id:"finance",label:"Ventes & trésorerie",Icon:Wallet},{id:"commission",label:"Commissions & répartition",Icon:Settings2}]},
  {label:"Administration",items:[{id:"listeners",label:"Comptes auditeurs",Icon:UsersRound},{id:"security",label:"Accès staff",Icon:Settings2}]}
 ] as const;
-const sectionLabel:Record<Section,string>={overview:"Vue d’ensemble",artists:"Artistes & projets",audio:"Audios",official:"Publications officielles",promotion:"Promotion",pricing:"Tarifs",security:"Accès staff",officialCatalog:"Catalogue KÖDÖRÖ",artistRequests:"Demandes artistes",listeners:"Comptes auditeurs",releaseReview:"Sorties à valider",localPublication:"Publication locale"};
+const sectionLabel:Record<Section,string>={overview:"Vue d’ensemble",artists:"Artistes & projets",audio:"Audios",official:"Publications officielles",promotion:"Promotion",pricing:"Tarifs",security:"Accès staff",officialCatalog:"Catalogue KÖDÖRÖ",artistRequests:"Demandes artistes",listeners:"Comptes auditeurs",releaseReview:"Sorties à valider",localPublication:"Publication locale",finance:"Ventes & trésorerie",commission:"Commissions & répartition",markets:"Marchés & devises"};
 function allowed(role:StaffDashboard["role"],section:Section){
  if(section==="overview"||section==="security"||role==="SUPER_ADMIN")return true;
  if(section==="releaseReview")return role==="EDITORIAL_MANAGER";
  if(section==="officialCatalog")return role==="AUDIO_MANAGER"||role==="EDITORIAL_MANAGER";
  return (role==="ARTIST_MANAGER"&&(section==="artists"||section==="artistRequests"))||(role==="AUDIO_MANAGER"&&section==="audio")||
  (role==="EDITORIAL_MANAGER"&&section==="official")||(role==="MARKETING_MANAGER"&&section==="promotion")||
- (role==="FINANCE_MANAGER"&&section==="pricing");
+ (role==="FINANCE_MANAGER"&&(section==="pricing"||section==="finance"));
 }
 const barHeights=[24,40,63,35,76,45,100,63,86,52,34,68,43,24];
 
@@ -195,6 +200,8 @@ function Overview({data,select}:{data:StaffDashboard;select:(value:Section)=>voi
  return <div className={styles.overview}>
   <div className={styles.overviewHero}><div><span className={styles.eyebrow}>KÖDÖRÖ MUSIC OFFICIEL / PILOTAGE</span><h2>Centre de contrôle musical.</h2><p>Supervise les projets, les tarifs et les demandes des artistes depuis un espace privé.</p></div><span className={styles.heroShield}><ShieldCheck size={44} strokeWidth={1.2} aria-hidden="true"/></span></div>
   <div className={styles.metricGrid}>{cards.filter(c=>allowed(data.role,c.section)).map(c=><button type="button" className={styles.metric} key={c.section} onClick={()=>select(c.section)}><span className={styles.metricIcon}><c.Icon size={20} aria-hidden="true"/></span><ChevronRight className={styles.metricArrow} size={18} aria-hidden="true"/><span>{c.title}</span><strong>{c.value}</strong><small>{c.caption}</small></button>)}</div>
+  {allowed(data.role,"finance")&&<section className={styles.panel}><SectionTitle title="Ventes et trésorerie" caption="Supervise le registre, les recettes et la simulation sans déclencher de paiement."/><button type="button" className={styles.primaryButton} onClick={()=>select("finance")}>Ouvrir le suivi financier <Wallet size={17} aria-hidden="true"/></button></section>}
+  {data.role==="SUPER_ADMIN"&&<section className={styles.panel}><SectionTitle title="Pilotage de la plateforme" caption="Administration centrale : règles commerciales, accès et supervision des différents services."/><button type="button" className={styles.primaryButton} onClick={()=>select("commission")}>Configurer les commissions <Settings2 size={17} aria-hidden="true"/></button></section>}
   {allowed(data.role,"pricing")&&<Pricing data={data}/>}
   {data.role==="ARTIST_MANAGER"&&<Artists data={data}/>}
   <div className={styles.overviewPanels}>{(allowed(data.role,"promotion")||allowed(data.role,"official"))&&<Promotion data={data} mode={data.role==="EDITORIAL_MANAGER"?"official":data.role==="MARKETING_MANAGER"?"marketing":"all"} compact/>}{allowed(data.role,"audio")&&<Audio data={data} compact/>}</div>
@@ -263,20 +270,20 @@ export function StaffDashboardPage(){
     <header className={styles.adminHeader}><div className={styles.headerLeft}>
      <button ref={menuRef} type="button" className={styles.menuToggle} aria-label="Menu administration" aria-controls="staff-sidebar" aria-expanded={drawer} onClick={()=>setDrawer(v=>!v)}><Menu size={23}/></button>
      <div className={styles.breadcrumb}><span>Administration</span><ChevronRight size={15}/><strong>{sectionLabel[section]}</strong></div>
-     </div><div className={styles.headerRight}><Environment/><span className={styles.staffLabel}><CheckCircle2 size={15} aria-hidden="true"/>{data.label}</span>
+     </div><div className={styles.headerRight}><ThemeToggle/><Environment/><span className={styles.staffLabel}><CheckCircle2 size={15} aria-hidden="true"/>{data.label}</span>
       <button type="button" className={styles.iconButton} onClick={()=>void run("READ")} disabled={busy} aria-label="Actualiser"><RefreshCw size={17} aria-hidden="true"/></button>
       <button type="button" className={styles.logout} onClick={()=>void run("LOGOUT")} disabled={busy}><LogOut size={16} aria-hidden="true"/> Déconnexion staff</button></div></header>
     <div className={styles.dashboard}>
      <div className={styles.dashboardTitle}><div><p className={styles.eyebrow}>ESPACE STAFF / ADMINISTRATION</p><h1>{section==="overview"?"Dashboard administrateur":sectionLabel[section]}</h1></div><span className={styles.mutedBadge}>Session privée</span></div>
      {error&&<p className={styles.error} role="alert">{error}</p>}{busy&&<p className={styles.feedback} role="status">Actualisation…</p>}
      <AnimatePresence mode="wait" initial={false}><motion.div key={section} {...animation} exit={reduced?{opacity:1}:{opacity:0,y:-5}}>
-      {section==="overview"?<Overview data={data} select={choose}/>:section==="pricing"?<Pricing data={data} onTariff={changeTariff}/>:section==="promotion"?<StaffPromotionPanel key="marketing" scope="MARKETING"/>:section==="official"?<StaffPromotionPanel key="editorial" scope="EDITORIAL"/>:section==="artists"?<Artists data={data}/>:section==="security"?<Security data={data} onChange={changeMember}/>:section==="officialCatalog"?<OfficialCatalogPanel role={data.role}/>:section==="artistRequests"?<StaffAccountsPanel key="artists" kind="LIST_ARTISTS"/>:section==="listeners"?<StaffAccountsPanel key="users" kind="LIST_USERS"/>:section==="releaseReview"?<StaffReleasePanel/>:section==="localPublication"?<LocalPublicationPanel/>:<Audio data={data}/>}
+      {section==="overview"?<Overview data={data} select={choose}/>:section==="pricing"?<Pricing data={data} onTariff={changeTariff}/>:section==="promotion"?<StaffPromotionPanel key="marketing" scope="MARKETING"/>:section==="official"?<StaffPromotionPanel key="editorial" scope="EDITORIAL"/>:section==="artists"?<Artists data={data}/>:section==="security"?<Security data={data} onChange={changeMember}/>:section==="officialCatalog"?<OfficialCatalogPanel role={data.role}/>:section==="artistRequests"?<StaffAccountsPanel key="artists" kind="LIST_ARTISTS"/>:section==="listeners"?<StaffAccountsPanel key="users" kind="LIST_USERS"/>:section==="releaseReview"?<StaffReleasePanel/>:section==="localPublication"?<LocalPublicationPanel/>:section==="finance"?<StaffFinancePanel/>:section==="commission"?<StaffCommissionPanel/>:section==="markets"?<StaffMarketsPanel/>:<Audio data={data}/>}
      </motion.div></AnimatePresence>
      <footer className={styles.adminFooter}>KÖDÖRÖ MUSIC OFFICIEL <span>Administration locale · Aucune publication ni paiement réel</span></footer>
     </div>
    </div>
   </div>:<>
-   <header className={styles.loginHeader}><Brand/><div className={styles.headerRight}><Environment/><HomeLink/></div></header>
+   <header className={styles.loginHeader}><Brand/><div className={styles.headerRight}><ThemeToggle/><Environment/><HomeLink/></div></header>
    <div className={styles.loginLayout}>
     <motion.div className={styles.coverWrap} {...animation}><Cover/></motion.div>
     <motion.div className={styles.loginPane} {...animation} transition={{duration:reduced?0:0.45,delay:reduced?0:0.09}}>

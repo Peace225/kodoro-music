@@ -864,3 +864,17 @@ test(
     });
   }
 );
+
+test("market filtering accepts CF/CI and binds country to public views",async()=>{
+ let received;
+ const service=new CatalogService(makeRepository({listReleases:async q=>{received=q;return[release]},listArtists:async q=>{received=q;return[artist]}}));
+ await service.listReleases({country:"CI"});assert.equal(received.country,"CI");
+ await service.listArtists({country:"CF"});assert.equal(received.country,"CF");
+ for(const country of ["FR","ci","CI' OR 1=1",["CI","CF"]])assert.throws(()=>parseCatalogQuery({country}),hasStatus(400));
+ await assert.rejects(service.listGenres({country:"CI"}),hasStatus(400));
+ await assert.rejects(service.getArtist(artist.slug,{country:"CI"}),hasStatus(400));
+ const calls=[];const repo=new CatalogRepository({getClient:()=>({$queryRaw:async(strings,...values)=>{calls.push({strings:strings.join("?"),values});return[]}})});
+ await repo.listReleases(parseCatalogQuery({country:"CI"}));await repo.listArtists(parseCatalogQuery({country:"CF"}));
+ assert.ok(calls[0].strings.includes("kodoro_catalog.public_release_artists"));assert.ok(calls[0].strings.includes("kodoro_catalog.public_artists"));
+ assert.ok(calls[0].values.includes("CI")&&!calls[0].strings.includes("'CI'"));assert.ok(calls[1].values.includes("CF")&&calls[1].strings.includes("country_code"));
+});

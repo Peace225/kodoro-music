@@ -30,3 +30,13 @@
 .liveCard:hover,.heritageCard:hover{border-color:#e7955f66;background:#292623}
 .heroCard:focus-visible,.trackLink:focus-visible,.liveCard:focus-visible,.heritageCard:focus-visible{outline:2px solid #ffc28d;outline-offset:3px}
 @media(prefers-reduced-motion:reduce){.heroCard,.heroImage,.heroArrow,.selectionItem,.thumbnail,.liveCard,.heritageCard{transition:none}.heroCard:hover .heroImage,.heroCard:hover .heroArrow,.selectionItem:hover .thumbnail{transform:none}}
+
+:global(html[data-kodoro-theme="light"]) .rail{color:var(--kd-text)}
+:global(html[data-kodoro-theme="light"]) .selectionItem,:global(html[data-kodoro-theme="light"]) .liveCard{background:var(--kd-surface);border-color:var(--kd-line)}
+:global(html[data-kodoro-theme="light"]) .selectionItem:hover,:global(html[data-kodoro-theme="light"]) .liveCard:hover,:global(html[data-kodoro-theme="light"]) .heritageCard:hover{background:var(--kd-hover);border-color:#d8b390}
+:global(html[data-kodoro-theme="light"]) .heritageCard{background:linear-gradient(145deg,#e4eee4,#f5f7ee);border-color:#b3c5ac}
+:global(html[data-kodoro-theme="light"]) .smallTag{background:#f7e6d8;border-color:#e2c0a4;color:#874a26}
+:global(html[data-kodoro-theme="light"]) .trackArrow{color:#695d51}
+:global(html[data-kodoro-theme="light"]) .heroCopy{color:#fff7ed}
+:global(html[data-kodoro-theme="light"]) .heroCopy :global(.text-zinc-300){color:#f0e9e2}
+:global(html[data-kodoro-theme="light"]) .heroCopy :global(.text-orange-400){color:#ffc18d}

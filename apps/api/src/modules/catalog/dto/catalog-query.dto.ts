@@ -1,3 +1,4 @@
+import {isCatalogMarket} from "../catalog-market";
 import { BadRequestException } from "@nestjs/common";
 
 import type {
@@ -17,7 +18,8 @@ const ALLOWED_KEYS = new Set([
   "type",
   "q",
   "genre",
-  "artist"
+  "artist",
+  "country"
 ]);
 
 function invalid(field: string): never {
@@ -165,6 +167,8 @@ export function parseCatalogQuery(
     type = forcedType;
   }
 
+  const country=query.country;
+  if(country!==undefined&&!isCatalogMarket(country))return invalid("country");
   return {
     page,
     limit,
@@ -172,6 +176,7 @@ export function parseCatalogQuery(
     type,
     q: parseSearch(query.q),
     genre: optionalSlug(query.genre, "genre"),
-    artist: optionalSlug(query.artist, "artist")
+    artist: optionalSlug(query.artist, "artist"),
+    ...(isCatalogMarket(country)?{country}:{})
   };
 }

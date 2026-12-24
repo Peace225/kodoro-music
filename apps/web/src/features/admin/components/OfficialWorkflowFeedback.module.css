@@ -42,3 +42,25 @@
 @keyframes dialogIn{from{opacity:0;transform:translateY(12px) scale(.98)}to{opacity:1;transform:none}}
 @media(max-width:600px){.progressHeading{flex-wrap:wrap}.steps{grid-template-columns:1fr}.actionRow button{flex:1}.dialogInner{padding:20px}.dialog h2{font-size:21px}}
 @media(prefers-reduced-motion:reduce){.indeterminate span{animation:none;left:32%}.dialog{animation:none}.actionRow button{transition:none}}
+
+/* Mode clair : palette des surfaces et textes, illustration conservee. */
+:global(html[data-kodoro-theme="light"]) .progress{border:1px solid #ded5c9;background:linear-gradient(135deg,#f0ebe4 0%,#f0ebe4 65%);color:#50463d}
+:global(html[data-kodoro-theme="light"]) .progressHeading p,:global(html[data-kodoro-theme="light"]) .hint{color:#50463d}
+:global(html[data-kodoro-theme="light"]) .progressIcon{border:1px solid #dfc6ad;background:#f8e6d7;color:#a44219}
+:global(html[data-kodoro-theme="light"]) .progressBadge{color:#a44219;border:1px solid #dfc6ad}
+:global(html[data-kodoro-theme="light"]) .progressBadge[data-done=true]{color:#127045;border-color:#b6d1bc;background:#e4f0e8}
+:global(html[data-kodoro-theme="light"]) .steps li{border:1px solid #ded5c9;background:#fffdf9;color:#50463d}
+:global(html[data-kodoro-theme="light"]) .steps li strong{color:#50463d}
+:global(html[data-kodoro-theme="light"]) .steps li[data-state=done]{color:#127045;border-color:#b6d1bc;background:#e4f0e8}
+:global(html[data-kodoro-theme="light"]) .steps li[data-state=active]{color:#a44219;border-color:#dfc6ad;background:#f0ebe4}
+:global(html[data-kodoro-theme="light"]) .steps li[data-state=done] strong,:global(html[data-kodoro-theme="light"]) .steps li[data-state=active] strong{color:#50463d}
+:global(html[data-kodoro-theme="light"]) .hint{color:#50463d}
+:global(html[data-kodoro-theme="light"]) .dialog{border:1px solid #dfc6ad;color:#50463d;background:radial-gradient(ellipse at top left,#f8e6d7,#f0ebe4 54%,#fffdf9)}
+:global(html[data-kodoro-theme="light"]) .dialogIcon{background:#f0ebe4;border:1px solid #dfc6ad;color:#a44219}
+:global(html[data-kodoro-theme="light"]) .dialog[data-tone=approve] .dialogIcon{border-color:#b6d1bc;background:#e4f0e8;color:#127045}
+:global(html[data-kodoro-theme="light"]) .dialog[data-tone=danger] .dialogIcon{border-color:#dfc6ad;background:#f8e6d7;color:#a44219}
+:global(html[data-kodoro-theme="light"]) .kicker{color:#a44219}
+:global(html[data-kodoro-theme="light"]) .titleCard{background:#fffdf9;border:1px solid #ded5c9;color:#a44219}
+:global(html[data-kodoro-theme="light"]) .titleCard span{color:#50463d}
+:global(html[data-kodoro-theme="light"]) .dialog p{color:#50463d}
+:global(html[data-kodoro-theme="light"]) .cancel{border:1px solid #ded5c9;background:#f0ebe4;color:#50463d}

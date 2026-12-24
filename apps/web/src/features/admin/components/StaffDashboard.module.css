@@ -260,3 +260,99 @@
 
 .localOffer{flex:1 1 100%;display:grid;gap:8px;padding:12px;background:#212328;border-radius:10px;border:1px solid #363940}
 .localOffer label{display:flex;gap:8px;font-size:13px;color:#eee;align-items:flex-start}.localOffer input{accent-color:#f5863a}
+
+/* Mode clair : palette des surfaces et textes, illustration conservee. */
+:global(html[data-kodoro-theme="light"]) .root{background:#fffdf9}
+:global(html[data-kodoro-theme="light"]) .environment,:global(html[data-kodoro-theme="light"]) .mutedBadge,:global(html[data-kodoro-theme="light"]) .goodBadge{color:#50463d}
+:global(html[data-kodoro-theme="light"]) .goodBadge{color:#127045;border-color:#b6d1bc;background:#e4f0e8}
+:global(html[data-kodoro-theme="light"]) .eyebrow{color:#a44219}
+:global(html[data-kodoro-theme="light"]) .loginLock{color:#a44219;border:1px solid #dfc6ad}
+:global(html[data-kodoro-theme="light"]) .form h2{color:#50463d}
+:global(html[data-kodoro-theme="light"]) .form label{color:#50463d}
+:global(html[data-kodoro-theme="light"]) .inputWrap{border:1px solid #ded5c9;background:#f0ebe4;color:#50463d}
+:global(html[data-kodoro-theme="light"]) .inputWrap input::placeholder{color:#5e4590}
+:global(html[data-kodoro-theme="light"]) .reveal{color:#50463d}
+:global(html[data-kodoro-theme="light"]) .securityNote{color:#50463d}
+:global(html[data-kodoro-theme="light"]) .securityNote svg{color:#a44219}
+:global(html[data-kodoro-theme="light"]) .securityNote strong{color:#50463d}
+:global(html[data-kodoro-theme="light"]) .securityNote p{color:#50463d}
+:global(html[data-kodoro-theme="light"]) .loginFooter{color:#50463d}
+:global(html[data-kodoro-theme="light"]) .error{border:1px solid #dfc6ad;color:#a44219!important;background:#f8e6d7}
+:global(html[data-kodoro-theme="light"]) .feedback{color:#a44219}
+:global(html[data-kodoro-theme="light"]) .adminHeader{border-bottom:1px solid #ded5c9;background:#fffdf9}
+:global(html[data-kodoro-theme="light"]) .staffLabel{color:#127045}
+:global(html[data-kodoro-theme="light"]) .iconButton,:global(html[data-kodoro-theme="light"]) .logout{background:#f0ebe4;border:1px solid #ded5c9;color:#50463d}
+:global(html[data-kodoro-theme="light"]) .iconButton:hover,:global(html[data-kodoro-theme="light"]) .logout:hover{background:#f0ebe4}
+:global(html[data-kodoro-theme="light"]) .navigation{border:1px solid #ded5c9;background:#fffdf9}
+:global(html[data-kodoro-theme="light"]) .navButton,:global(html[data-kodoro-theme="light"]) .navActive{color:#50463d}
+:global(html[data-kodoro-theme="light"]) .navButton:hover{color:#50463d;background:#f0ebe4}
+:global(html[data-kodoro-theme="light"]) .navActive{background:#f8e6d7;border-color:#dfc6ad;color:#a44219}
+:global(html[data-kodoro-theme="light"]) .overviewHero{border:1px solid #dfc6ad;background:radial-gradient(ellipse at right top,#f8e6d7,#f0ebe4 45%,#fffdf9 85%)}
+:global(html[data-kodoro-theme="light"]) .overviewHero p{color:#50463d}
+:global(html[data-kodoro-theme="light"]) .metric{color:#50463d}
+:global(html[data-kodoro-theme="light"]) .metric:hover{border-color:#dfc6ad}
+:global(html[data-kodoro-theme="light"]) .metricIcon,:global(html[data-kodoro-theme="light"]) .serviceIcon,:global(html[data-kodoro-theme="light"]) .rowIcon,:global(html[data-kodoro-theme="light"]) .emptyIcon{color:#a44219}
+:global(html[data-kodoro-theme="light"]) .metricArrow{color:#50463d}
+:global(html[data-kodoro-theme="light"]) .metric>strong{color:#50463d}
+:global(html[data-kodoro-theme="light"]) .metric>small{color:#5e4590}
+:global(html[data-kodoro-theme="light"]) .serviceCard{border:1px solid #ded5c9;background:#f0ebe4}
+:global(html[data-kodoro-theme="light"]) .serviceTop{color:#5e4590}
+:global(html[data-kodoro-theme="light"]) .serviceCard p{color:#5e4590}
+:global(html[data-kodoro-theme="light"]) .serviceCard strong{color:#a44219}
+:global(html[data-kodoro-theme="light"]) .note{border:1px solid #ded5c9;background:#fffdf9;color:#a44219}
+:global(html[data-kodoro-theme="light"]) .note strong{color:#50463d}
+:global(html[data-kodoro-theme="light"]) .empty{border:1px dashed #ded5c9}
+:global(html[data-kodoro-theme="light"]) .rows li{border:1px solid #ded5c9;background:#f0ebe4}
+:global(html[data-kodoro-theme="light"]) .rowIcon{background:#f0ebe4;color:#a44219}
+:global(html[data-kodoro-theme="light"]) .rowBody p{color:#50463d}
+:global(html[data-kodoro-theme="light"]) .rowAmount{color:#a44219}
+:global(html[data-kodoro-theme="light"]) .adminFooter{color:#5e4590}
+:global(html[data-kodoro-theme="light"]) .homeLink{border:1px solid #ded5c9;color:#a44219;background:#f0ebe4}
+:global(html[data-kodoro-theme="light"]) .homeLink:hover{background:#f8e6d7}
+:global(html[data-kodoro-theme="light"]) .sidebar,:global(html[data-kodoro-theme="light"]) .sidebarOpen{background:#fffdf9;border-right:1px solid #ded5c9}
+:global(html[data-kodoro-theme="light"]) .sidebarIntro{border-bottom:1px solid #ded5c9}
+:global(html[data-kodoro-theme="light"]) .navGroup>p{color:#5e4590}
+:global(html[data-kodoro-theme="light"]) .sideButton,:global(html[data-kodoro-theme="light"]) .sideActive{color:#50463d}
+:global(html[data-kodoro-theme="light"]) .sideButton:hover{background:#f0ebe4;color:#50463d}
+:global(html[data-kodoro-theme="light"]) .sideActive{background:#f8e6d7;border-color:#dfc6ad;color:#a44219}
+:global(html[data-kodoro-theme="light"]) .sideArrow{color:#a44219}
+:global(html[data-kodoro-theme="light"]) .sidebarFooter{border-top:1px solid #ded5c9}
+:global(html[data-kodoro-theme="light"]) .staffIdentity small{color:#5e4590}
+:global(html[data-kodoro-theme="light"]) .breadcrumb{color:#5e4590}
+:global(html[data-kodoro-theme="light"]) .breadcrumb strong{color:#50463d}
+:global(html[data-kodoro-theme="light"]) .drawerClose,:global(html[data-kodoro-theme="light"]) .menuToggle{border:1px solid #ded5c9;background:#f0ebe4;color:#50463d}
+:global(html[data-kodoro-theme="light"]) .staffForm label{color:#50463d}
+:global(html[data-kodoro-theme="light"]) .staffForm input,:global(html[data-kodoro-theme="light"]) .staffForm select,:global(html[data-kodoro-theme="light"]) .staffActions select,:global(html[data-kodoro-theme="light"]) .staffSecret input{background:#f0ebe4;color:#50463d;border:1px solid #ded5c9}
+:global(html[data-kodoro-theme="light"]) .staffRow{border:1px solid #ded5c9;background:#f0ebe4}
+:global(html[data-kodoro-theme="light"]) .staffRow p{color:#50463d}
+:global(html[data-kodoro-theme="light"]) .staffSecret{background:#f0ebe4;border:1px solid #dfc6ad}
+:global(html[data-kodoro-theme="light"]) .staffSecret p{color:#50463d}
+:global(html[data-kodoro-theme="light"]) .officialForm{background:#f0ebe4;border:1px solid #ded5c9}
+:global(html[data-kodoro-theme="light"]) .officialForm label{color:#50463d}
+:global(html[data-kodoro-theme="light"]) .officialForm label input:not([type=checkbox]){background:#fffdf9;border:1px solid #ded5c9;color:#50463d}
+:global(html[data-kodoro-theme="light"]) .officialTrack{border:1px solid #ded5c9;background:#f0ebe4}
+:global(html[data-kodoro-theme="light"]) .officialTrack p{color:#50463d}
+:global(html[data-kodoro-theme="light"]) .officialUpload{background:#f0ebe4;border:1px solid #dfc6ad;color:#a44219}
+:global(html[data-kodoro-theme="light"]) .soundReport{border:1px solid #ded5c9;background:#f0ebe4}
+:global(html[data-kodoro-theme="light"]) .soundReport dl div{background:#f0ebe4}
+:global(html[data-kodoro-theme="light"]) .soundReport dt{color:#50463d}
+:global(html[data-kodoro-theme="light"]) .soundReport ul{color:#a44219}
+:global(html[data-kodoro-theme="light"]) .accountSearch label{color:#50463d}
+:global(html[data-kodoro-theme="light"]) .accountSearch input{background:#f0ebe4;color:#50463d;border:1px solid #ded5c9}
+:global(html[data-kodoro-theme="light"]) .accountRow{border:1px solid #ded5c9;background:#f0ebe4}
+:global(html[data-kodoro-theme="light"]) .accountRow p{color:#50463d}
+:global(html[data-kodoro-theme="light"]) .accountPager{color:#50463d}
+:global(html[data-kodoro-theme="light"]) .privateListen,:global(html[data-kodoro-theme="light"]) .editorialReview{background:#f0ebe4;border:1px solid #ded5c9}
+:global(html[data-kodoro-theme="light"]) .editorialReview label{color:#50463d}
+:global(html[data-kodoro-theme="light"]) .tariffEditor{border-top:1px solid #ded5c9}
+:global(html[data-kodoro-theme="light"]) .tariffEditor label{color:#50463d}
+:global(html[data-kodoro-theme="light"]) .tariffEditor input{background:#fffdf9;color:#50463d;border:1px solid #ded5c9}
+:global(html[data-kodoro-theme="light"]) .promotionDecision label{color:#50463d}
+:global(html[data-kodoro-theme="light"]) .promotionDecision input{background:#fffdf9;color:#50463d;border:1px solid #ded5c9}
+:global(html[data-kodoro-theme="light"]) .reviewNote{background:#fffdf9;color:#50463d;border:1px solid #ded5c9}
+:global(html[data-kodoro-theme="light"]) .localOffer{background:#f0ebe4;border:1px solid #ded5c9}
+:global(html[data-kodoro-theme="light"]) .localOffer label{color:#50463d}
+:global(html[data-kodoro-theme="light"]) .root{--admin-accent:#a44219;--admin-accent-soft:#a44219;--admin-text:#241e1a;--admin-muted:#665e56;--admin-line:#ded5c9;--admin-panel:#fffdf9;background:var(--kd-bg);color:var(--admin-text)}
+:global(html[data-kodoro-theme="light"]) .cover .eyebrow{color:#ffd1ac}
+:global(html[data-kodoro-theme="light"]) .cover .coverCopy h2{color:#fff7f1}
+:global(html[data-kodoro-theme="light"]) .cover .coverCopy>p:last-child{color:#d1bcb2}

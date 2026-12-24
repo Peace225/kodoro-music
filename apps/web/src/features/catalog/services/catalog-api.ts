@@ -1,3 +1,4 @@
+import {isCatalogMarket,type CatalogMarket} from "../data/catalog-market";
 import {
   catalogIdSchema,
   catalogSlugSchema,
@@ -19,7 +20,9 @@ export type CatalogListQuery = CatalogPaginationQuery & {
   q?: string;
 };
 
+export type CatalogArtistQuery = CatalogListQuery & {country?:CatalogMarket};
 export type CatalogReleaseQuery = CatalogListQuery & {
+  country?:CatalogMarket;
   type?: CatalogReleaseType;
   genre?: string;
   artist?: string;
@@ -122,6 +125,10 @@ function serializeQuery(query: object): string {
         break;
       }
 
+      case "country": {
+        if(!isCatalogMarket(value))throw new CatalogApiError(400);
+        params.set(key,value);break;
+      }
       case "genre":
       case "artist": {
         const parsed = catalogSlugSchema.safeParse(value);
@@ -230,7 +237,7 @@ export const catalogApi = {
   },
 
   artists(
-    query: CatalogListQuery = {},
+    query: CatalogArtistQuery = {},
     signal?: AbortSignal
   ) {
     return request("artists", "artists", query, signal);
