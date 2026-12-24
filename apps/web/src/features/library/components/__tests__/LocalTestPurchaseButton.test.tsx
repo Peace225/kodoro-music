@@ -9,7 +9,7 @@ beforeEach(()=>{backend.mockReset();yes.mockReturnValue(true);hook.mockReturnVal
 test("simulates the purchase and links to private purchases",async()=>{
  const quote={releaseId:id,available:true,amount:500,acquired:false,purchaseId:null,currency:"XAF",chargedAmount:0,simulation:true};
  backend.mockResolvedValueOnce(res(quote)).mockResolvedValueOnce(res({...quote,acquired:true,purchaseId:id}));
- render(<LocalTestPurchaseButton releaseId={id}/>);
+ render(<LocalTestPurchaseButton releaseId={id} releaseSlug="local-qa-title"/>);
  fireEvent.click(await screen.findByRole("button",{name:"Simuler l’achat"}));
  expect(await screen.findByRole("link",{name:"Consulter dans Mes achats"})).toHaveAttribute("href","/library/purchases");
  expect(JSON.parse(backend.mock.calls[1][1].body)).toEqual({action:"ACQUIRE",releaseId:id,expectedAmount:500,confirm:"ACHAT-SIMULE"});

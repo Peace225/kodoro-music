@@ -11,6 +11,7 @@ import type {CatalogRelease,CatalogReleaseType} from "@/features/catalog/service
 
 import styles from "./CulturalHome.module.css";
 import {RhythmArtwork} from "./RhythmArtwork";
+import {HomePurchaseAction} from "./HomePurchaseAction";
 import {HomeCharts} from "./HomeCharts";
 import {HomeArtistShelf} from "./HomeArtistShelf";
 import {PublicExcerptButton} from "@/features/catalog/components/PublicExcerptButton";
@@ -124,7 +125,7 @@ export function LiveHomeDiscovery(){
     {spotlight?<><Credit release={spotlight.release} artists={spotlight.artists}/><p className={styles.metadata}>{labels[spotlight.release.type]} · {spotlight.release.track_count} piste(s) · <time dateTime={spotlight.release.published_at}>{date.format(new Date(spotlight.release.published_at))}</time></p></>:<p className={styles.metadata}>Les nouvelles sorties validées du catalogue apparaissent ici.</p>}
     <div className={styles.actions}>
      {spotlight?.recordingId&&<PublicExcerptButton key={spotlight.recordingId} recordingId={spotlight.recordingId} appearance="hero"/>}
-     <Link href={spotlight?"/catalog/releases/"+spotlight.release.slug:"/catalog"} className={styles.detailLink}>{spotlight?"Découvrir la sortie":"Explorer le catalogue"}<ArrowUpRight size={16}/></Link>
+     {spotlight?<HomePurchaseAction key={spotlight.release.id} releaseId={spotlight.release.id} slug={spotlight.release.slug} title={spotlight.release.title}/>:<Link href="/catalog" className={styles.detailLink}>Explorer le catalogue<ArrowUpRight size={16}/></Link>}
     </div>
    </motion.div>
    <div className={styles.heroArt}><RhythmArtwork seed={spotlight?.release.id??"kodoro"} hero label={spotlight?labels[spotlight.release.type]:"KÖDÖRÖ"}/></div>
@@ -163,7 +164,7 @@ export function LiveHomeDiscovery(){
        {!publisher(release)&&release.description&&<p className={styles.metadata}>{release.description}</p>}
        <p className={styles.metadata}><time dateTime={release.published_at}>{date.format(new Date(release.published_at))}</time></p>
       </div>
-      <div className={styles.releaseAction}>{recordingId&&<PublicExcerptButton key={recordingId} recordingId={recordingId} appearance="card"/>}</div>
+      <div className={styles.releaseAction}>{recordingId&&<PublicExcerptButton key={recordingId} recordingId={recordingId} appearance="card"/>}<HomePurchaseAction compact key={release.id} releaseId={release.id} slug={release.slug} title={release.title}/></div>
     </motion.article>)}
    </div>}
   </section>

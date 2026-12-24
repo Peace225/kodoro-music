@@ -1,10 +1,17 @@
-import {Body,Controller,ForbiddenException,Header,Headers,HttpCode,Post,UseGuards} from "@nestjs/common";
+import {Body,Controller,ForbiddenException,Get,Query,Header,Headers,HttpCode,Post,UseGuards} from "@nestjs/common";
 import {Throttle,ThrottlerGuard} from "@nestjs/throttler";
 import {LocalTestPurchaseService} from "./services/local-test-purchase.service";
 @Controller("auth/local-test-purchase")
 @UseGuards(ThrottlerGuard)
 export class LocalTestPurchaseController{
  constructor(private readonly promotions:LocalTestPurchaseService){}
+ @Get("offer")
+ @Header("Cache-Control","no-store")
+ @Throttle({default:{limit:60,ttl:60_000}})
+ publicOffer(@Headers("origin") origin:string|undefined,@Query() query:unknown){
+  if(origin!==undefined)throw new ForbiddenException("Use the server-side web adapter");
+  return this.promotions.publicOffer(query);
+ }
  @Post()
  @HttpCode(200)
  @Header("Cache-Control","no-store")

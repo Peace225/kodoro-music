@@ -23,3 +23,17 @@ test("staff offer needs rights attestation and a super-admin decision",async()=>
  await assert.rejects(x.api.execute(auth,{...action,rightsAttested:false}),status(400));
  await assert.rejects(x.api.execute(auth,action),status(403));
 });
+
+test("public offer exposes only the approved nominal price and never a buyer or product",async()=>{
+ const report={releaseId:id,available:true,amount:500,currency:"XAF",chargedAmount:0,simulation:true};
+ const x=setup({payload:report});
+ assert.deepEqual(await x.api.publicOffer({releaseId:id}),report);
+ assert.deepEqual(x.calls[0],[id]);
+ await assert.rejects(x.api.publicOffer({releaseId:id,action:"ACQUIRE"}),status(400));
+ await assert.rejects(x.api.publicOffer({releaseId:[id,id]}),status(400));
+ await assert.rejects(setup({payload:{...report,productId:id}}).api.publicOffer({releaseId:id}),status(503));
+ await assert.rejects(setup({payload:{...report,chargedAmount:500}}).api.publicOffer({releaseId:id}),status(503));
+ await assert.rejects(x.api.execute(undefined,{action:"ACQUIRE",releaseId:id,expectedAmount:500,confirm:"ACHAT-SIMULE"}),status(401));
+ const disabled=process.env.KODORO_LOCAL_EXPRESS_AUTH;delete process.env.KODORO_LOCAL_EXPRESS_AUTH;
+ try{await assert.rejects(x.api.publicOffer({releaseId:id}),status(503));}finally{if(disabled!==undefined)process.env.KODORO_LOCAL_EXPRESS_AUTH=disabled;}
+});

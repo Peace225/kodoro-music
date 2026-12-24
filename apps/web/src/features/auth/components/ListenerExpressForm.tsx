@@ -7,6 +7,8 @@ import { ArrowRight,ArrowLeft,Headphones } from "lucide-react";
 import type { LocalPhoneRegistrationConfig } from "../data/local-phone-registration";
 import { ListenerExpressApiError,requestExpressOtp,completeExpressOtp } from "../services/listener-express-api";
 
+import {safePurchaseReturn} from "../data/purchase-return";
+
 type PublicConfig=Pick<LocalPhoneRegistrationConfig,"testPhone"|"terms"|"privacy">;
 const field="w-full rounded-xl border border-white/10 bg-[#151517] px-4 py-3.5 text-base text-white outline-none focus:border-[#ff783e]";
 const button="flex w-full items-center justify-center gap-2 rounded-xl bg-[#ff783e] px-4 py-3.5 font-bold text-black transition hover:bg-[#ff925f] disabled:cursor-not-allowed disabled:opacity-50";
@@ -22,7 +24,7 @@ function messageFor(error:unknown,kind:"request"|"complete"){
   return "Une erreur est survenue. Réessayez.";
 }
 
-export default function ListenerExpressForm({config}:{config:PublicConfig}){
+export default function ListenerExpressForm({config,returnTo}:{config:PublicConfig;returnTo?:string}){
   const router=useRouter();
   const [step,setStep]=useState<"phone"|"code">("phone");
   const [phone,setPhone]=useState(config.testPhone);
@@ -71,7 +73,7 @@ export default function ListenerExpressForm({config}:{config:PublicConfig}){
         acceptedTerms:true,acceptedPrivacy:true
       });
       setCode("");setChallengeId("");
-      router.replace("/streaming");
+      router.replace(safePurchaseReturn(returnTo)??"/streaming");
     });
   }
   function submit(event:FormEvent<HTMLFormElement>){
@@ -94,6 +96,7 @@ export default function ListenerExpressForm({config}:{config:PublicConfig}){
       <p className="mt-3 text-sm leading-relaxed text-zinc-400">
         {step==="phone"?"Inscrivez-vous ou connectez-vous avec votre numéro.":"Saisissez le code à six chiffres pour accéder à la musique."}
       </p>
+      {safePurchaseReturn(returnTo)&&<p className="mt-3 text-sm font-semibold text-orange-300">Après connexion, tu reviendras sur la sortie pour confirmer ton achat simulé.</p>}
       <div className="mb-6 mt-5">
         <div className="mb-2 text-xs text-zinc-400">Étape {step==="phone"?1:2} sur 2</div>
         <div className="flex gap-2" aria-hidden="true">

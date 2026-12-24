@@ -3,15 +3,18 @@ import AuthLayout from "../../../features/auth/components/AuthLayout";
 import ListenerExpressForm from "../../../features/auth/components/ListenerExpressForm";
 import { getLocalPhoneRegistrationConfig } from "../../../features/auth/data/local-phone-registration";
 
+import {safePurchaseReturn} from "../../../features/auth/data/purchase-return";
+
 export const dynamic = "force-dynamic";
 
-export default function PhoneRegistrationPage() {
+export default async function PhoneRegistrationPage({searchParams}:{searchParams:Promise<{returnTo?:string|string[]}>}) {
+  const returnTo=safePurchaseReturn((await searchParams).returnTo);
   const config = getLocalPhoneRegistrationConfig();
 
   return (
     <AuthLayout>
       {config ? (
-        <ListenerExpressForm config={{testPhone:config.testPhone,terms:config.terms,privacy:config.privacy}} />
+        <ListenerExpressForm config={{testPhone:config.testPhone,terms:config.terms,privacy:config.privacy}} returnTo={returnTo??undefined} />
       ) : (
         <div className="space-y-4">
           <h1 className="text-3xl font-black">Inscription téléphonique indisponible</h1>

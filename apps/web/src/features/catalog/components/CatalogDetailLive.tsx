@@ -203,7 +203,7 @@ function ReleaseContent({
 
           <div className="mt-3">
             <ListenerFavoriteButton kind="RELEASE" targetId={release.id} title={release.title} />
-            <LocalTestPurchaseButton releaseId={release.id}/>
+            <LocalTestPurchaseButton releaseId={release.id} releaseSlug={release.slug}/>
 
           </div>
 

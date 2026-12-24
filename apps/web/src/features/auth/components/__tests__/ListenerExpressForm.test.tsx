@@ -68,3 +68,20 @@ test("wrong code remains on verification screen, resend cooldown enforced",async
   fireEvent.click(screen.getByRole("button",{name:"Commencer à écouter"}));
   await waitFor(()=>expect(mockReplace).toHaveBeenCalledWith("/streaming"));
 });
+
+test("purchase login returns to the selected release without automatically buying",async()=>{
+ const target="/catalog/releases/local-demo-title";
+ render(<ListenerExpressForm config={config} returnTo={target}/>);
+ await issue();
+ fireEvent.change(screen.getByLabelText("Code OTP à six chiffres"),{target:{value:"012345"}});
+ fireEvent.click(screen.getByRole("button",{name:"Commencer à écouter"}));
+ await waitFor(()=>expect(mockReplace).toHaveBeenCalledWith(target));
+ expect(complete).toHaveBeenCalledTimes(1);
+});
+test("invalid purchase return cannot redirect outside the platform",async()=>{
+ render(<ListenerExpressForm config={config} returnTo="//example.org"/>);
+ await issue();
+ fireEvent.change(screen.getByLabelText("Code OTP à six chiffres"),{target:{value:"012345"}});
+ fireEvent.click(screen.getByRole("button",{name:"Commencer à écouter"}));
+ await waitFor(()=>expect(mockReplace).toHaveBeenCalledWith("/streaming"));
+});

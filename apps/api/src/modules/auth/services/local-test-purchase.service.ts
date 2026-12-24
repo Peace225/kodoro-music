@@ -2,11 +2,25 @@ import {BadRequestException,ConflictException,ForbiddenException,Injectable,NotF
 import {createHash} from "node:crypto";
 import {DatabaseService} from "../../../database/database.service";
 import {SmsDeliveryService} from "./sms-delivery.service";
-import {parseLocalPurchaseAction,parseLocalPurchaseQuote} from "./local-test-purchase-contract";
+import {parseLocalPurchaseAction,parseLocalPurchaseQuote,parsePublicOfferQuery,parsePublicLocalOffer} from "./local-test-purchase-contract";
 const offline=()=>new ServiceUnavailableException("Private artist promotion unavailable");
 @Injectable()
 export class LocalTestPurchaseService{
  constructor(private readonly database:DatabaseService,private readonly sms:SmsDeliveryService){}
+ async publicOffer(query:unknown){
+  if(process.env.NODE_ENV!=="development"||process.env.KODORO_LOCAL_EXPRESS_AUTH!=="1"||!this.sms.isConfigured())throw offline();
+  const input=parsePublicOfferQuery(query);
+  if(!input)throw new BadRequestException("Invalid public offer query");
+  let rows:Array<{payload:unknown}>;
+  try{
+   rows=await this.database.getClient().$queryRaw<Array<{payload:unknown}>>`
+    SELECT kodoro_staff.public_simulated_offer(${input.releaseId}::uuid) AS payload
+   `;
+  }catch{throw offline();}
+  const value=Array.isArray(rows)&&rows.length===1?parsePublicLocalOffer(rows[0]?.payload,input.releaseId):null;
+  if(!value)throw offline();
+  return value;
+ }
  async execute(authorization:string|undefined,body:unknown){
   if(process.env.NODE_ENV!=="development"||process.env.KODORO_LOCAL_EXPRESS_AUTH!=="1"||!this.sms.isConfigured())throw offline();
   const token=typeof authorization==="string"?/^Bearer ([A-Za-z0-9_-]{43})$/.exec(authorization)?.[1]:undefined;

@@ -29,3 +29,13 @@ export function parseLocalPurchaseQuote(v:unknown,a:LocalPurchaseAction):LocalPu
   (a.action==="ACQUIRE"&&(!v.acquired||v.amount!==a.expectedAmount)))return null;
  return {releaseId:a.releaseId,available:v.available,amount:v.amount as LocalPurchaseQuote["amount"],acquired:v.acquired,purchaseId:v.purchaseId as string|null,currency:"XAF",chargedAmount:0,simulation:true};
 }
+
+export type PublicLocalOffer={releaseId:string;available:boolean;amount:500|1000|2000|null;currency:"XAF";chargedAmount:0;simulation:true};
+export function parsePublicOfferQuery(value:unknown):{releaseId:string}|null{
+ return rec(value)&&exact(value,"releaseId")&&id(value.releaseId)?{releaseId:value.releaseId}:null;
+}
+export function parsePublicLocalOffer(value:unknown,releaseId:string):PublicLocalOffer|null{
+ if(!rec(value)||!exact(value,"releaseId","available","amount","currency","chargedAmount","simulation")||value.releaseId!==releaseId||typeof value.available!=="boolean"||
+    (value.available?!amount(value.amount):value.amount!==null)||value.currency!=="XAF"||value.chargedAmount!==0||value.simulation!==true)return null;
+ return {releaseId,available:value.available,amount:value.amount as PublicLocalOffer["amount"],currency:"XAF",chargedAmount:0,simulation:true};
+}
