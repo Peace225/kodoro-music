@@ -485,6 +485,8 @@ export default function RegisterForm({
           )}
         </div>
 
+        {phoneRegistrationEnabled && accountType === "ORGANIZATION" && <p className="rounded-xl border border-current p-3 text-sm">Authentifie-toi et déclare ta structure depuis <Link href="/business/organization" className="underline">l’espace organisation</Link>. Une demande devra être approuvée.</p>}
+        {phoneRegistrationEnabled && accountType === "PROFESSIONAL" && <p className="rounded-xl border border-current p-3 text-sm">Pour créer un compte professionnel, authentifie-toi puis soumets ta demande dans <Link href="/business/professional" className="underline">Music Business</Link>.</p>}
         {offerPhoneRegistration ? (
           <div className="space-y-2 text-xs leading-relaxed text-zinc-400">
             <p>Inscription auditeur disponible avec le simulateur SMS local.</p>

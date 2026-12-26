@@ -80,10 +80,10 @@ function Drafts(){
 export function ArtistDraftsPage(){
   const account=useListenerAccount();
   return <main className="mx-auto max-w-3xl space-y-4 px-5 py-10">
-    <Link className="underline" href="/artist-studio">Retour à Artist Studio</Link>
+    <Link className="underline" href="/dashboard">Retour au dashboard artiste</Link>
     <h1 className="text-3xl font-bold">Mes brouillons privés</h1>
     <Link className="underline" href="/artist-studio/workspace/account">Mon profil et mes sorties</Link>
-    <p>Ces brouillons ne sont pas dans le catalogue. Le dépôt est privé. La publication et l’analyse audio ne sont pas encore activées.</p>
+    <p>Ces brouillons ne sont pas dans le catalogue. Le dépôt est privé. Le contrôle audio se fait depuis chaque dépôt. Aucun brouillon ne devient public automatiquement.</p>
     {account?.status==="authenticated"&&account.profile?.userId?<Drafts key={account.profile.userId}/>
       :account?.status==="loading"?<p role="status">Vérification de ta session…</p>
       :account?.status==="guest"?<Link href="/login" className="underline">Connecte-toi pour accéder au studio</Link>

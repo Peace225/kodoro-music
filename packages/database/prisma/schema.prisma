@@ -421,6 +421,8 @@ model ListenerProfile {
   historyPreference ListenerHistoryPreference?
 
   artistAccessApplication ArtistAccessApplication?
+  professionalWorkspaceRequest ProfessionalWorkspaceRequest?
+  organizationWorkspaceRequest OrganizationWorkspaceRequest?
   artistStudioDrafts ArtistStudioDraft[]
 
   artistWorkspaceProfile ArtistWorkspaceProfile?
@@ -1507,6 +1509,8 @@ model StaffLocalIdentity {
   officialAudit OfficialCatalogAudit[]
   listenerSuspensions StaffListenerSuspension[]
   accountAudit StaffAccountAudit[]
+  professionalReviews ProfessionalWorkspaceReviewAudit[]
+  organizationReviews OrganizationWorkspaceReviewAudit[]
   officialReviews OfficialCatalogReview[]
   tariffVersions ArtistServiceTariffVersion[]
   promotionAudit StaffPromotionAudit[]
@@ -1786,4 +1790,82 @@ model LocalPublicPreviewAsset {
  createdAt DateTime @default(now()) @db.Timestamptz(3)
  recordingSource LocalCatalogRecordingSource @relation(fields:[recordingId],references:[recordingId],onDelete:Restrict)
  @@map("local_public_preview_assets")
+}
+
+
+model ProfessionalWorkspaceRequest {
+  userId String @id @db.Uuid
+  requestId String @unique @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  name String @db.VarChar(120)
+  countryCode String @db.Char(2)
+  profession String @db.VarChar(24)
+  biography String @default("") @db.VarChar(500)
+  serviceSummary String @default("") @db.VarChar(500)
+  status String @default("PENDING") @db.VarChar(16)
+  reviewReason String? @db.VarChar(24)
+  reviewedAt DateTime? @db.Timestamptz(3)
+  submittedAt DateTime @default(now()) @db.Timestamptz(3)
+  listener ListenerProfile @relation(fields: [userId], references: [userId], onDelete: Cascade, onUpdate: Cascade)
+  businessEntries ProfessionalBusinessEntry[]
+  @@index([status, submittedAt])
+  @@map("professional_workspace_requests")
+}
+
+model ProfessionalWorkspaceReviewAudit {
+  id String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  requestId String @db.Uuid
+  staffId String @db.Uuid
+  decision String @db.VarChar(16)
+  reason String @db.VarChar(24)
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  staff StaffLocalIdentity @relation(fields: [staffId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  @@map("professional_workspace_review_audit")
+}
+
+model OrganizationWorkspaceRequest {
+  userId String @id @db.Uuid
+  requestId String @unique @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  name String @db.VarChar(120)
+  countryCode String @db.Char(2)
+  category String @db.VarChar(24)
+  authorityConfirmed Boolean
+  biography String @default("") @db.VarChar(500)
+  serviceSummary String @default("") @db.VarChar(500)
+  status String @default("PENDING") @db.VarChar(16)
+  reviewReason String? @db.VarChar(24)
+  reviewedAt DateTime? @db.Timestamptz(3)
+  submittedAt DateTime @default(now()) @db.Timestamptz(3)
+  listener ListenerProfile @relation(fields: [userId], references: [userId], onDelete: Cascade, onUpdate: Cascade)
+  @@index([status, submittedAt])
+  @@map("organization_workspace_requests")
+}
+
+model OrganizationWorkspaceReviewAudit {
+  id String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  requestId String @db.Uuid
+  staffId String @db.Uuid
+  decision String @db.VarChar(16)
+  reason String @db.VarChar(24)
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  staff StaffLocalIdentity @relation(fields: [staffId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  @@map("organization_workspace_review_audit")
+}
+
+
+model ProfessionalBusinessEntry {
+  id String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId String @db.Uuid
+  version String @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  kind String @db.VarChar(16)
+  title String @db.VarChar(120)
+  description String @default("") @db.VarChar(800)
+  status String @db.VarChar(16)
+  priceMode String? @db.VarChar(8)
+  amount Int?
+  currency String? @db.Char(3)
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime @default(now()) @db.Timestamptz(3)
+  professional ProfessionalWorkspaceRequest @relation(fields: [userId], references: [userId], onDelete: Cascade, onUpdate: Cascade)
+  @@index([userId, kind, updatedAt])
+  @@map("professional_business_entries")
 }

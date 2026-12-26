@@ -95,3 +95,31 @@ test("returns to checkout after login without triggering a purchase",async()=>{
  await waitFor(()=>expect(mockReplace).toHaveBeenCalledWith(target));
  expect(complete).toHaveBeenCalledTimes(1);
 });
+
+test("professional registration uses the same OTP and opens the exact professional workspace",async()=>{
+ render(<ListenerExpressForm config={config} role="professional"/>);
+ expect(screen.getByText("Espace professionnel")).toBeInTheDocument();
+ expect(screen.queryByLabelText("Adresse email")).not.toBeInTheDocument();
+ expect(screen.queryByLabelText("Mot de passe")).not.toBeInTheDocument();
+ expect(screen.queryByLabelText("Profil souhaité")).not.toBeInTheDocument();
+ await issue();
+ fireEvent.change(screen.getByLabelText("Code OTP à six chiffres"),{target:{value:"012345"}});
+ fireEvent.click(screen.getByRole("button",{name:"Accéder à mon espace"}));
+ await waitFor(()=>expect(mockReplace).toHaveBeenCalledWith("/business/professional"));
+ expect(complete).toHaveBeenCalledWith(challengeId,"012345",{termsDocumentId:config.terms.id,privacyDocumentId:config.privacy.id,acceptedTerms:true,acceptedPrivacy:true});
+});
+test("a guest arriving from the old dashboard CTA can pick a role on the phone step",async()=>{
+ render(<ListenerExpressForm config={config}/>);
+ fireEvent.change(screen.getByLabelText("Profil souhaité"),{target:{value:"professional"}});
+ await issue();
+ fireEvent.change(screen.getByLabelText("Code OTP à six chiffres"),{target:{value:"123456"}});
+ fireEvent.click(screen.getByRole("button",{name:"Accéder à mon espace"}));
+ await waitFor(()=>expect(mockReplace).toHaveBeenCalledWith("/business/professional"));
+});
+test("a valid checkout destination takes precedence over any role",async()=>{
+ render(<ListenerExpressForm config={config} role="professional" returnTo="/library/checkout"/>);
+ expect(screen.queryByLabelText("Profil souhaité")).not.toBeInTheDocument();
+ await issue();fireEvent.change(screen.getByLabelText("Code OTP à six chiffres"),{target:{value:"123456"}});
+ fireEvent.click(screen.getByRole("button",{name:"Commencer à écouter"}));
+ await waitFor(()=>expect(mockReplace).toHaveBeenCalledWith("/library/checkout"));
+});

@@ -73,7 +73,7 @@ function ArtistAccessForm({ initialCountry }: { initialCountry: string }) {
       <h2 className="font-semibold" id="artist-request-state">{labels[application.status]}</h2>
       <p>{application.stageName} ({application.countryCode})</p>
       {application.status === "PENDING" && <p>La demande ne donne pas encore accès au dépôt ni à la publication.</p>}
-      {application.status === "APPROVED" && <Link href="/artist-studio/workspace" className="underline">Ouvrir mes brouillons privés</Link>}
+      {application.status === "APPROVED" && <div className="flex flex-wrap gap-3"><Link href="/dashboard" className="underline">Ouvrir mon dashboard artiste</Link><Link href="/artist-studio/workspace" className="underline">Ouvrir mes brouillons privés</Link></div>}
       {application.status !== "APPROVED" && (confirm ? <div role="group" aria-label="Confirmer le retrait" className="flex flex-wrap gap-3">
         <button type="button" className={button} disabled={busy} onClick={() => void update({ action: "WITHDRAW" })}>Confirmer le retrait</button>
         <button type="button" className={button} disabled={busy} onClick={() => setConfirm(false)}>Annuler</button>

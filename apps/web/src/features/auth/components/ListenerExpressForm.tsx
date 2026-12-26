@@ -3,10 +3,11 @@
 import { useEffect,useRef,useState,type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowRight,ArrowLeft,Headphones } from "lucide-react";
+import { ArrowRight,ArrowLeft,Headphones,BriefcaseBusiness } from "lucide-react";
 import type { LocalPhoneRegistrationConfig } from "../data/local-phone-registration";
 import { ListenerExpressApiError,requestExpressOtp,completeExpressOtp } from "../services/listener-express-api";
 
+import {safeSignupRole,signupDestination,SIGNUP_ROLES,SIGNUP_LABELS,type SignupRole} from "../data/workspace-signup";
 import {safePurchaseReturn} from "../data/purchase-return";
 
 type PublicConfig=Pick<LocalPhoneRegistrationConfig,"testPhone"|"terms"|"privacy">;
@@ -24,8 +25,12 @@ function messageFor(error:unknown,kind:"request"|"complete"){
   return "Une erreur est survenue. Réessayez.";
 }
 
-export default function ListenerExpressForm({config,returnTo}:{config:PublicConfig;returnTo?:string}){
+export default function ListenerExpressForm({config,returnTo,role}:{config:PublicConfig;returnTo?:string;role?:SignupRole}){
   const router=useRouter();
+  const purchase=safePurchaseReturn(returnTo);
+  const [selectedRole,setSelectedRole]=useState<SignupRole>(safeSignupRole(role)??"fan");
+  const chosen=purchase?"fan":selectedRole;
+  const workspace=chosen!=="fan";
   const [step,setStep]=useState<"phone"|"code">("phone");
   const [phone,setPhone]=useState(config.testPhone);
   const [accepted,setAccepted]=useState(false);
@@ -73,7 +78,7 @@ export default function ListenerExpressForm({config,returnTo}:{config:PublicConf
         acceptedTerms:true,acceptedPrivacy:true
       });
       setCode("");setChallengeId("");
-      router.replace(safePurchaseReturn(returnTo)??"/streaming");
+      router.replace(purchase??signupDestination(chosen));
     });
   }
   function submit(event:FormEvent<HTMLFormElement>){
@@ -88,15 +93,16 @@ export default function ListenerExpressForm({config,returnTo}:{config:PublicConf
   return(
     <div className="mx-auto w-full max-w-md">
       <div className="mb-4 flex items-center gap-2 text-sm font-semibold text-zinc-300">
-        <Headphones size={20} className="text-[#ff783e]"/> Espace auditeur
+        {workspace?<BriefcaseBusiness size={20} className="text-[#ff783e]"/>:<Headphones size={20} className="text-[#ff783e]"/>} Espace {SIGNUP_LABELS[chosen].toLowerCase()}
       </div>
       <h1 className="text-3xl font-black tracking-tight sm:text-4xl">
-        {step==="phone"?"Écoutez sans attendre.":"Vérifiez votre téléphone"}
+        {step==="phone"?(workspace?"Accède à ton espace.":"Écoutez sans attendre."):"Vérifiez votre téléphone"}
       </h1>
       <p className="mt-3 text-sm leading-relaxed text-zinc-400">
-        {step==="phone"?"Inscrivez-vous ou connectez-vous avec votre numéro.":"Saisissez le code à six chiffres pour accéder à la musique."}
+        {step==="phone"?"Inscrivez-vous ou connectez-vous avec votre numéro.":"Saisissez le code à six chiffres pour accéder à votre espace."}
       </p>
-      {safePurchaseReturn(returnTo)&&<p className="mt-3 text-sm font-semibold text-orange-300">Après connexion, tu reviendras sur la sortie pour confirmer ton achat simulé.</p>}
+      {purchase&&<p className="mt-3 text-sm font-semibold text-orange-300">Après connexion, tu reviendras sur la sortie pour confirmer ton achat simulé.</p>}
+      {workspace&&<p className="mt-3 text-sm font-medium text-zinc-400">Après vérification du téléphone, complète ton profil {SIGNUP_LABELS[chosen].toLowerCase()} et envoie ta demande au staff. Aucun accès n’est accordé automatiquement.</p>}
       <div className="mb-6 mt-5">
         <div className="mb-2 text-xs text-zinc-400">Étape {step==="phone"?1:2} sur 2</div>
         <div className="flex gap-2" aria-hidden="true">
@@ -108,6 +114,7 @@ export default function ListenerExpressForm({config,returnTo}:{config:PublicConf
         <fieldset disabled={busy} className="space-y-4">
           {step==="phone"?(
             <>
+              {!purchase&&!safeSignupRole(role)&&<label className="block space-y-2"><span className="text-sm font-medium">Profil souhaité</span><select className={field} value={selectedRole} onChange={e=>setSelectedRole(safeSignupRole(e.target.value)??"fan")}>{SIGNUP_ROLES.map(item=><option key={item} value={item}>{SIGNUP_LABELS[item]}</option>)}</select></label>}
               <label className="block space-y-2">
                 <span className="text-sm font-medium">Numéro de téléphone</span>
                 <input type="tel" autoComplete="tel" required maxLength={16} value={phone}
@@ -148,7 +155,7 @@ export default function ListenerExpressForm({config,returnTo}:{config:PublicConf
           {message&&<p role="alert" className="rounded-xl border border-[#ff783e]/25 bg-[#ff783e]/10 p-3 text-sm text-[#ffb18d]">{message}</p>}
           <button type="submit" className={button}
             disabled={busy||(step==="phone"?!accepted:locked||expires===0||code.length!==6)}>
-            {busy?"Veuillez patienter…":step==="phone"?"Recevoir mon code":"Commencer à écouter"}<ArrowRight size={17}/>
+            {busy?"Veuillez patienter…":step==="phone"?"Recevoir mon code":workspace?"Accéder à mon espace":"Commencer à écouter"}<ArrowRight size={17}/>
           </button>
         </fieldset>
         {step==="phone"?(

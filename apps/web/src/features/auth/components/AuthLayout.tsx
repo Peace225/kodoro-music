@@ -9,9 +9,10 @@ import {
 import type { ReactNode } from "react";
 
 export default function AuthLayout({
-  children
+  children, compact = false
 }: {
   children: ReactNode;
+  compact?: boolean;
 }) {
   return (
     <main className="min-h-screen bg-[#09090b] text-white">
@@ -39,10 +40,9 @@ export default function AuthLayout({
         </div>
       </header>
 
-      <div className="mx-auto grid max-w-[1600px]
-        lg:min-h-[85vh] lg:grid-cols-2">
+      <div className={compact ? "mx-auto w-full max-w-3xl" : "mx-auto grid max-w-[1600px] lg:min-h-[85vh] lg:grid-cols-2"}>
 
-        <section className="relative hidden overflow-hidden
+        {!compact && <section className="relative hidden overflow-hidden
           border-r border-white/10 lg:flex lg:flex-col
           lg:justify-center lg:p-16">
 
@@ -108,12 +108,12 @@ export default function AuthLayout({
               Une ambition africaine et internationale.
             </div>
           </div>
-        </section>
+        </section>}
 
         <section className="flex items-center
           justify-center px-5 py-12 lg:px-16">
 
-          <div className="w-full max-w-xl">
+          <div className={compact ? "w-full max-w-2xl" : "w-full max-w-xl"}>
             {children}
 
             <div className="mt-8 flex items-center

@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import {ExpressRoleChooser} from "../../features/auth/components/ExpressRoleChooser";
+import {safeSignupRole} from "../../features/auth/data/workspace-signup";
 
 import AuthLayout from "../../features/auth/components/AuthLayout";
 import RegisterForm from "../../features/auth/components/RegisterForm";
@@ -20,7 +22,9 @@ export default async function RegisterPage({
 }) {
   const params = await searchParams;
 
-  const role = params.role?.toLowerCase();
+  const role = safeSignupRole(params.role);
+  const local = getLocalPhoneRegistrationConfig();
+  if(local)return <AuthLayout compact><ExpressRoleChooser initialRole={role??undefined}/></AuthLayout>;
 
   const initialType: AccountType =
     role === "artist" ? "ARTIST" :
@@ -30,7 +34,7 @@ export default async function RegisterPage({
 
   return (
     <AuthLayout>
-      <RegisterForm initialType={initialType} phoneRegistrationEnabled={Boolean(getLocalPhoneRegistrationConfig())} />
+      <RegisterForm initialType={initialType} phoneRegistrationEnabled={false} />
     </AuthLayout>
   );
 }

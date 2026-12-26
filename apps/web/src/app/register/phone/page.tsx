@@ -3,18 +3,21 @@ import AuthLayout from "../../../features/auth/components/AuthLayout";
 import ListenerExpressForm from "../../../features/auth/components/ListenerExpressForm";
 import { getLocalPhoneRegistrationConfig } from "../../../features/auth/data/local-phone-registration";
 
+import {safeSignupRole} from "../../../features/auth/data/workspace-signup";
 import {safePurchaseReturn} from "../../../features/auth/data/purchase-return";
 
 export const dynamic = "force-dynamic";
 
-export default async function PhoneRegistrationPage({searchParams}:{searchParams:Promise<{returnTo?:string|string[]}>}) {
-  const returnTo=safePurchaseReturn((await searchParams).returnTo);
+export default async function PhoneRegistrationPage({searchParams}:{searchParams:Promise<{returnTo?:string|string[];role?:string|string[]}>}) {
+  const params=await searchParams;
+  const returnTo=safePurchaseReturn(params.returnTo);
+  const role=safeSignupRole(params.role);
   const config = getLocalPhoneRegistrationConfig();
 
   return (
-    <AuthLayout>
+    <AuthLayout compact>
       {config ? (
-        <ListenerExpressForm config={{testPhone:config.testPhone,terms:config.terms,privacy:config.privacy}} returnTo={returnTo??undefined} />
+        <ListenerExpressForm config={{testPhone:config.testPhone,terms:config.terms,privacy:config.privacy}} returnTo={returnTo??undefined} role={role??undefined} />
       ) : (
         <div className="space-y-4">
           <h1 className="text-3xl font-black">Inscription téléphonique indisponible</h1>
