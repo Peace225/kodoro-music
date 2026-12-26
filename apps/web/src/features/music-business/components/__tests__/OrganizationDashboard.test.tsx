@@ -2,13 +2,15 @@ import {fireEvent,render,screen} from "@testing-library/react";
 import Page from "@/app/business/organization/page";
 import {useListenerAccount,type ListenerAccount} from "@/features/auth/components/ListenerAccountProvider";
 import {organizationRequest} from "../../services/organization-workspace-api";
+import {organizationBusinessRequest} from "../../services/organization-business-api";
 import type {OrganizationApplication} from "../../services/organization-workspace-contract";
+jest.mock("../../services/organization-business-api",()=>({...jest.requireActual("../../services/organization-business-api"),organizationBusinessRequest:jest.fn()}));
 jest.mock("@/features/auth/components/ListenerAccountProvider",()=>({useListenerAccount:jest.fn()}));
 jest.mock("../../services/organization-workspace-api",()=>({...jest.requireActual("../../services/organization-workspace-api"),organizationRequest:jest.fn()}));
 const account=jest.mocked(useListenerAccount as ()=>Pick<ListenerAccount,"status"|"profile">|null),api=jest.mocked(organizationRequest);
 const application:OrganizationApplication={requestId:"00000000-0000-4000-8000-000000000001",name:"Studio test",countryCode:"CI",category:"RECORD_LABEL",authorityConfirmed:true,biography:"Bio",serviceSummary:"Mixage",status:"PENDING",reviewReason:null,reviewedAt:null,submittedAt:"2026-12-26T10:00:00Z"};
 const approved:OrganizationApplication={...application,status:"APPROVED",reviewReason:"APPLICATION_ACCEPTED",reviewedAt:"2026-12-26T10:01:00Z"};
-beforeEach(()=>{account.mockReturnValue({status:"authenticated",profile:{userId:"test",countryCode:"CI"} as ListenerAccount["profile"]});api.mockReset();});
+beforeEach(()=>{account.mockReturnValue({status:"authenticated",profile:{userId:"test",countryCode:"CI"} as ListenerAccount["profile"]});api.mockReset();jest.mocked(organizationBusinessRequest).mockReset().mockResolvedValue({countryCode:"CI",entries:[],changedId:null,publicationEnabled:false,paymentsEnabled:false});});
 test("guest cannot load private data",()=>{account.mockReturnValue({status:"guest",profile:null});render(<Page/>);expect(screen.getByRole("link",{name:"Se connecter"})).toHaveAttribute("href","/login");expect(api).not.toHaveBeenCalled();});
 test("submits exact métier and leaves the request pending",async()=>{
  api.mockResolvedValueOnce({application:null}).mockResolvedValueOnce({application});
@@ -22,11 +24,11 @@ test("submits exact métier and leaves the request pending",async()=>{
 });
 test("approved organization edits only private profile and service summary",async()=>{
  api.mockResolvedValueOnce({application:approved}).mockResolvedValueOnce({application:{...approved,serviceSummary:"Production"}});
- render(<Page/>);fireEvent.change(await screen.findByLabelText("Activités et prestations"),{target:{value:"Production"}});
+ render(<Page/>);fireEvent.click(await screen.findByRole("button",{name:"Ma structure"}));fireEvent.change(await screen.findByLabelText("Activités et prestations"),{target:{value:"Production"}});
  fireEvent.click(screen.getByRole("button",{name:"Enregistrer la structure"}));
  expect(api).toHaveBeenLastCalledWith({action:"PROFILE",biography:"Bio",serviceSummary:"Production"},expect.anything());
  expect(await screen.findByText("Profil de la structure mis à jour.")).toBeInTheDocument();
- expect(screen.getAllByText("En préparation · non activé")).toHaveLength(3);
+ fireEvent.click(screen.getByRole("button",{name:"Finances"}));expect(screen.getByText(/royalties, répartition des droits/)).toBeInTheDocument();
 });
 test("pending withdrawal requires explicit confirmation",async()=>{
  api.mockResolvedValueOnce({application}).mockResolvedValueOnce({application:null});

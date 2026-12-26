@@ -140,3 +140,15 @@ test("market registry is visible to super-admin and currencies remain separate",
  expect(screen.getByRole("heading",{name:"Centrafrique"})).toBeInTheDocument();
  expect(screen.getByText(/Ventes et retraits XOF en préparation/)).toBeInTheDocument();
 });
+
+test("only super-admin can open the new global supervision section",async()=>{
+ backend.mockResolvedValueOnce(response(200,report)).mockResolvedValueOnce(response(503));
+ const view=render(<StaffDashboardPage/>);
+ fireEvent.click(await screen.findByRole("button",{name:"Supervision globale"}));
+ expect(await screen.findByRole("heading",{name:"Tour de contrôle KÖDÖRÖ"})).toBeInTheDocument();
+ expect(backend.mock.calls.some(([url])=>url==="/api/local-staff/supervision")).toBe(true);
+ view.unmount();backend.mockReset().mockResolvedValueOnce(response(200,{...report,role:"ARTIST_MANAGER",staffMembers:[],services:[],priceEditingEnabled:false}));
+ render(<StaffDashboardPage/>);await screen.findByRole("navigation",{name:"Navigation admin"});
+ expect(screen.queryByRole("button",{name:"Supervision globale"})).not.toBeInTheDocument();
+ expect(backend.mock.calls.some(([url])=>url==="/api/local-staff/supervision")).toBe(false);
+});

@@ -1,5 +1,6 @@
 "use client";
 import {ThemeToggle} from "@/components/theme/ThemeToggle";
+import {StaffSupervisionPanel} from "./StaffSupervisionPanel";
 import {StaffMarketsPanel} from "./StaffMarketsPanel";
 import {StaffCommissionPanel} from "./StaffCommissionPanel";
 import {StaffFinancePanel} from "./StaffFinancePanel";
@@ -21,9 +22,9 @@ const names={ASSISTED_PUBLICATION:"Publication assistée",BOOST_7D:"Boost de vis
 const descriptions={ASSISTED_PUBLICATION:"Accompagnement éditorial officiel",BOOST_7D:"Mise en avant pendant 7 jours",CAMPAIGN_30D:"Visibilité pendant 30 jours"} as const;
 const money=(n:number)=>n.toLocaleString("fr-FR")+" FCFA";
 type StaffState="loading"|"guest"|"ready"|"unavailable";
-type Section="overview"|"artists"|"audio"|"official"|"promotion"|"pricing"|"security"|"officialCatalog"|"artistRequests"|"professionalRequests"|"organizationRequests"|"listeners"|"releaseReview"|"localPublication"|"finance"|"commission"|"markets";
+type Section="overview"|"supervision"|"artists"|"audio"|"official"|"promotion"|"pricing"|"security"|"officialCatalog"|"artistRequests"|"professionalRequests"|"organizationRequests"|"listeners"|"releaseReview"|"localPublication"|"finance"|"commission"|"markets";
 const groups=[
- {label:"Pilotage",items:[{id:"overview",label:"Vue d’ensemble",Icon:LayoutDashboard},{id:"markets",label:"Marchés & devises",Icon:Settings2}]},
+ {label:"Pilotage",items:[{id:"overview",label:"Vue d’ensemble",Icon:LayoutDashboard},{id:"supervision",label:"Supervision globale",Icon:Activity},{id:"markets",label:"Marchés & devises",Icon:Settings2}]},
  {label:"Gestion musicale",items:[
   {id:"artists",label:"Artistes & projets",Icon:UsersRound},
   {id:"artistRequests",label:"Demandes artistes",Icon:Inbox},
@@ -42,7 +43,7 @@ const groups=[
  {label:"Finance & revenus",items:[{id:"finance",label:"Ventes & trésorerie",Icon:Wallet},{id:"commission",label:"Commissions & répartition",Icon:Settings2}]},
  {label:"Administration",items:[{id:"listeners",label:"Comptes auditeurs",Icon:UsersRound},{id:"security",label:"Accès staff",Icon:Settings2}]}
 ] as const;
-const sectionLabel:Record<Section,string>={overview:"Vue d’ensemble",artists:"Artistes & projets",audio:"Audios",official:"Publications officielles",promotion:"Promotion",pricing:"Tarifs",security:"Accès staff",officialCatalog:"Catalogue KÖDÖRÖ",artistRequests:"Demandes artistes",professionalRequests:"Demandes professionnels",organizationRequests:"Demandes organisations",listeners:"Comptes auditeurs",releaseReview:"Sorties à valider",localPublication:"Publication locale",finance:"Ventes & trésorerie",commission:"Commissions & répartition",markets:"Marchés & devises"};
+const sectionLabel:Record<Section,string>={overview:"Vue d’ensemble",supervision:"Supervision globale",artists:"Artistes & projets",audio:"Audios",official:"Publications officielles",promotion:"Promotion",pricing:"Tarifs",security:"Accès staff",officialCatalog:"Catalogue KÖDÖRÖ",artistRequests:"Demandes artistes",professionalRequests:"Demandes professionnels",organizationRequests:"Demandes organisations",listeners:"Comptes auditeurs",releaseReview:"Sorties à valider",localPublication:"Publication locale",finance:"Ventes & trésorerie",commission:"Commissions & répartition",markets:"Marchés & devises"};
 function allowed(role:StaffDashboard["role"],section:Section){
  if(section==="overview"||section==="security"||role==="SUPER_ADMIN")return true;
  if(section==="releaseReview")return role==="EDITORIAL_MANAGER";
@@ -203,6 +204,7 @@ function Overview({data,select}:{data:StaffDashboard;select:(value:Section)=>voi
  {title:"Audios déposés",value:withAudio,caption:"Parmi les brouillons affichés",Icon:FileAudio,section:"audio"}] as const;
  return <div className={styles.overview}>
   <div className={styles.overviewHero}><div><span className={styles.eyebrow}>KÖDÖRÖ MUSIC OFFICIEL / PILOTAGE</span><h2>Centre de contrôle musical.</h2><p>Supervise les projets, les tarifs et les demandes des artistes depuis un espace privé.</p></div><span className={styles.heroShield}><ShieldCheck size={44} strokeWidth={1.2} aria-hidden="true"/></span></div>
+  {data.role==="SUPER_ADMIN"&&<section className={styles.panel}><SectionTitle title="Supervision globale" caption="Demandes artistes, professionnels et organisations, contrôle audio, publications et journal d’activité."/><button type="button" className={styles.primaryButton} onClick={()=>select("supervision")}>Ouvrir la supervision globale <Activity size={17} aria-hidden="true"/></button></section>}
   <div className={styles.metricGrid}>{cards.filter(c=>allowed(data.role,c.section)).map(c=><button type="button" className={styles.metric} key={c.section} onClick={()=>select(c.section)}><span className={styles.metricIcon}><c.Icon size={20} aria-hidden="true"/></span><ChevronRight className={styles.metricArrow} size={18} aria-hidden="true"/><span>{c.title}</span><strong>{c.value}</strong><small>{c.caption}</small></button>)}</div>
   {allowed(data.role,"finance")&&<section className={styles.panel}><SectionTitle title="Ventes et trésorerie" caption="Supervise le registre, les recettes et la simulation sans déclencher de paiement."/><button type="button" className={styles.primaryButton} onClick={()=>select("finance")}>Ouvrir le suivi financier <Wallet size={17} aria-hidden="true"/></button></section>}
   {data.role==="SUPER_ADMIN"&&<section className={styles.panel}><SectionTitle title="Pilotage de la plateforme" caption="Administration centrale : règles commerciales, accès et supervision des différents services."/><button type="button" className={styles.primaryButton} onClick={()=>select("commission")}>Configurer les commissions <Settings2 size={17} aria-hidden="true"/></button></section>}
@@ -281,7 +283,7 @@ export function StaffDashboardPage(){
      <div className={styles.dashboardTitle}><div><p className={styles.eyebrow}>ESPACE STAFF / ADMINISTRATION</p><h1>{section==="overview"?"Dashboard administrateur":sectionLabel[section]}</h1></div><span className={styles.mutedBadge}>Session privée</span></div>
      {error&&<p className={styles.error} role="alert">{error}</p>}{busy&&<p className={styles.feedback} role="status">Actualisation…</p>}
      <AnimatePresence mode="wait" initial={false}><motion.div key={section} {...animation} exit={reduced?{opacity:1}:{opacity:0,y:-5}}>
-      {section==="overview"?<Overview data={data} select={choose}/>:section==="pricing"?<Pricing data={data} onTariff={changeTariff}/>:section==="promotion"?<StaffPromotionPanel key="marketing" scope="MARKETING"/>:section==="official"?<StaffPromotionPanel key="editorial" scope="EDITORIAL"/>:section==="artists"?<Artists data={data}/>:section==="security"?<Security data={data} onChange={changeMember}/>:section==="officialCatalog"?<OfficialCatalogPanel role={data.role}/>:section==="artistRequests"?<StaffAccountsPanel key="artists" kind="LIST_ARTISTS"/>:section==="professionalRequests"?<StaffProfessionalPanel/>:section==="organizationRequests"?<StaffOrganizationPanel/>:section==="listeners"?<StaffAccountsPanel key="users" kind="LIST_USERS"/>:section==="releaseReview"?<StaffReleasePanel/>:section==="localPublication"?<LocalPublicationPanel/>:section==="finance"?<StaffFinancePanel/>:section==="commission"?<StaffCommissionPanel/>:section==="markets"?<StaffMarketsPanel/>:<Audio data={data}/>}
+      {section==="overview"?<Overview data={data} select={choose}/>:section==="supervision"?<StaffSupervisionPanel select={choose}/>:section==="pricing"?<Pricing data={data} onTariff={changeTariff}/>:section==="promotion"?<StaffPromotionPanel key="marketing" scope="MARKETING"/>:section==="official"?<StaffPromotionPanel key="editorial" scope="EDITORIAL"/>:section==="artists"?<Artists data={data}/>:section==="security"?<Security data={data} onChange={changeMember}/>:section==="officialCatalog"?<OfficialCatalogPanel role={data.role}/>:section==="artistRequests"?<StaffAccountsPanel key="artists" kind="LIST_ARTISTS"/>:section==="professionalRequests"?<StaffProfessionalPanel/>:section==="organizationRequests"?<StaffOrganizationPanel/>:section==="listeners"?<StaffAccountsPanel key="users" kind="LIST_USERS"/>:section==="releaseReview"?<StaffReleasePanel/>:section==="localPublication"?<LocalPublicationPanel/>:section==="finance"?<StaffFinancePanel/>:section==="commission"?<StaffCommissionPanel/>:section==="markets"?<StaffMarketsPanel/>:<Audio data={data}/>}
      </motion.div></AnimatePresence>
      <footer className={styles.adminFooter}>KÖDÖRÖ MUSIC OFFICIEL <span>Administration locale · Aucune publication ni paiement réel</span></footer>
     </div>

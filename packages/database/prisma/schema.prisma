@@ -1836,6 +1836,7 @@ model OrganizationWorkspaceRequest {
   reviewedAt DateTime? @db.Timestamptz(3)
   submittedAt DateTime @default(now()) @db.Timestamptz(3)
   listener ListenerProfile @relation(fields: [userId], references: [userId], onDelete: Cascade, onUpdate: Cascade)
+  businessEntries OrganizationBusinessEntry[]
   @@index([status, submittedAt])
   @@map("organization_workspace_requests")
 }
@@ -1868,4 +1869,22 @@ model ProfessionalBusinessEntry {
   professional ProfessionalWorkspaceRequest @relation(fields: [userId], references: [userId], onDelete: Cascade, onUpdate: Cascade)
   @@index([userId, kind, updatedAt])
   @@map("professional_business_entries")
+}
+
+model OrganizationBusinessEntry {
+  id String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId String @db.Uuid
+  version String @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  kind String @db.VarChar(16)
+  title String @db.VarChar(120)
+  description String @default("") @db.VarChar(800)
+  status String @db.VarChar(16)
+  priceMode String? @db.VarChar(8)
+  amount Int?
+  currency String? @db.Char(3)
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime @default(now()) @db.Timestamptz(3)
+  organization OrganizationWorkspaceRequest @relation(fields: [userId], references: [userId], onDelete: Cascade, onUpdate: Cascade)
+  @@index([userId, kind, updatedAt])
+  @@map("organization_business_entries")
 }

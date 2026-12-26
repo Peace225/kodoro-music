@@ -99,11 +99,19 @@ import {OrganizationWorkspaceService} from "./services/organization-workspace.se
 import {ProfessionalBusinessController} from "./professional-business.controller";
 import {ProfessionalBusinessService} from "./services/professional-business.service";
 
+import {OrganizationBusinessController} from "./organization-business.controller";
+import {OrganizationBusinessService} from "./services/organization-business.service";
+
+import {StaffSupervisionController} from "./staff-supervision.controller";
+import {StaffSupervisionService} from "./services/staff-supervision.service";
+
 @Module({
   imports: [DatabaseModule, ThrottlerModule.forRoot([{ ttl: 60_000, limit: 20 }])],
-  controllers: [ProfessionalBusinessController, OrganizationWorkspaceController, ProfessionalWorkspaceController, PhoneRegistrationController, ListenerExpressController, ListenerProfileController, ListenerSettingsController, ListenerFavoritesController, ListenerPlaylistsController, ListenerHistoryController, ArtistAccessController, ArtistDraftsController, ArtistAudioController, ArtistPreviewController, ArtistAccountController, ReleaseReviewController, ReleaseCommerceController, ListenerPurchasesController, ArtistMobileMoneyController, ArtistRevenueController, ArtistPromotionController, LocalStaffController, OfficialCatalogController, StaffAccountsController, StaffFinanceController, StaffCommissionController, OfficialPreviewController, StaffPromotionController, StaffReleaseController, StaffArtistPreviewController, LocalPublicationController, LocalOfferController, LocalTestPurchaseController, PurchasedAudioController, LocalPreviewPermissionController, LocalPublicPreviewController],
+  controllers: [StaffSupervisionController, OrganizationBusinessController, ProfessionalBusinessController, OrganizationWorkspaceController, ProfessionalWorkspaceController, PhoneRegistrationController, ListenerExpressController, ListenerProfileController, ListenerSettingsController, ListenerFavoritesController, ListenerPlaylistsController, ListenerHistoryController, ArtistAccessController, ArtistDraftsController, ArtistAudioController, ArtistPreviewController, ArtistAccountController, ReleaseReviewController, ReleaseCommerceController, ListenerPurchasesController, ArtistMobileMoneyController, ArtistRevenueController, ArtistPromotionController, LocalStaffController, OfficialCatalogController, StaffAccountsController, StaffFinanceController, StaffCommissionController, OfficialPreviewController, StaffPromotionController, StaffReleaseController, StaffArtistPreviewController, LocalPublicationController, LocalOfferController, LocalTestPurchaseController, PurchasedAudioController, LocalPreviewPermissionController, LocalPublicPreviewController],
 
   providers: [
+    StaffSupervisionService,
+    OrganizationBusinessService,
     ProfessionalBusinessService,
     OrganizationWorkspaceService,
     ProfessionalWorkspaceService,
