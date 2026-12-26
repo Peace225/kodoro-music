@@ -29,12 +29,12 @@ async function send(base:string|null,path:string,init:RequestInit,signal:AbortSi
  if(!response.ok)throw new ListenerError(response.status);
  return response;
 }
-async function json(res:Response):Promise<unknown>{
+async function json(res:Response,max=128000):Promise<unknown>{
  if(!res.headers.get("content-type")?.toLowerCase().startsWith("application/json"))throw new ListenerError(502);
  const declared=Number(res.headers.get("content-length")??"0");
- if(!Number.isFinite(declared)||declared<0||declared>128000)throw new ListenerError(502);
+ if(!Number.isFinite(declared)||declared<0||declared>max)throw new ListenerError(502);
  const raw=await res.text();
- if(raw.length>128000)throw new ListenerError(502);
+ if(raw.length>max)throw new ListenerError(502);
  try{return JSON.parse(raw);}catch{throw new ListenerError(502);}
 }
 function post(body:object,headers?:Record<string,string>):RequestInit{return {method:"POST",headers:{"Content-Type":"application/json",...headers},body:JSON.stringify(body)};}
@@ -83,4 +83,88 @@ export async function privateSource(base:string|null,s:Session,p:Purchase,t:Purc
  const size=Number(r.headers.get("content-length")??"0");
  if(r.status!==200||!["audio/mpeg","audio/wav","audio/flac"].includes(r.headers.get("content-type")??"")||!Number.isSafeInteger(size)||size<256||size>24*1024*1024)throw new ListenerError(502);
  return {uri:base+path,headers};
+}
+
+import {isKind,isPage,isTargetId,parseFavoritePage,parseFavoriteStatus,type FavoriteKind} from "./favorites-contract";
+import {parsePlaylistRequest,parsePlaylistResponse,type PlaylistRequest,type PlaylistResult} from "./playlists-contract";
+import {parseHistoryRequest,parseHistoryResponse,type HistoryRequest,type HistorySnapshot} from "./history-contract";
+export async function favoriteList(base:string|null,s:Session,kind:FavoriteKind,page:number,signal:AbortSignal,transport:Fetcher=fetch){
+ if(!isKind(kind)||!isPage(page,1000))throw new ListenerError(400);
+ const q="/favorites?kind="+kind+"&page="+page+"&limit=30";
+ const r=await send(base,q,{method:"GET",headers:auth(s)},signal,transport);
+ const result=parseFavoritePage(await json(r),kind,30);
+ if(!result)throw new ListenerError(502);
+ return result;
+}
+export async function favoriteStatus(base:string|null,s:Session,kind:FavoriteKind,id:string,signal:AbortSignal,transport:Fetcher=fetch){
+ if(!isKind(kind)||!isTargetId(id))throw new ListenerError(400);
+ const r=await send(base,"/favorites/status?kind="+kind+"&targetId="+encodeURIComponent(id),{method:"GET",headers:auth(s)},signal,transport);
+ const result=parseFavoriteStatus(await json(r));if(!result)throw new ListenerError(502);return result;
+}
+export async function setFavorite(base:string|null,s:Session,kind:FavoriteKind,id:string,enabled:boolean,signal:AbortSignal,transport:Fetcher=fetch){
+ if(!isKind(kind)||!isTargetId(id)||typeof enabled!=="boolean")throw new ListenerError(400);
+ const r=await send(base,"/favorites",{...post({kind,targetId:id,enabled},auth(s)),method:"PUT"},signal,transport);
+ const result=parseFavoriteStatus(await json(r));if(!result||result.isFavorite!==enabled)throw new ListenerError(502);return result;
+}
+export async function playlist<T extends PlaylistRequest>(base:string|null,s:Session,input:T,signal:AbortSignal,transport:Fetcher=fetch):Promise<PlaylistResult<T>>{
+ const clean=parsePlaylistRequest(input);if(!clean)throw new ListenerError(400);
+ const r=await send(base,"/playlists",post(clean,auth(s)),signal,transport);
+ const result=parsePlaylistResponse(input,await json(r,512000));if(!result)throw new ListenerError(502);return result;
+}
+type HistoryControls=Exclude<HistoryRequest,{action:"RECORD"}>;
+export async function listeningHistory(base:string|null,s:Session,input:HistoryControls,signal:AbortSignal,transport:Fetcher=fetch):Promise<HistorySnapshot>{
+ const clean=parseHistoryRequest(input);
+ // Match the Web rule: no client-invented listening events or revisions.
+ if(!clean||clean.action==="RECORD")throw new ListenerError(400);
+ const r=await send(base,"/history",post(clean,auth(s)),signal,transport);
+ const result=parseHistoryResponse(clean,await json(r));if(!result)throw new ListenerError(502);return result;
+}
+
+import {parseListenerProfile,type ListenerProfile,type ListenerProfilePatch} from "./profile-contract";
+import {isListenerLanguage,isDeletionChallengeId,parseLanguageResult,parseRevokeOthersResult,parseDeletionChallenge,parseDeletionResult,type ListenerLanguage} from "./settings-contract";
+const privateText=(v:unknown,max:number):v is string|null=>v===null||typeof v==="string"&&v.length<=max&&!/[\u0000-\u001f\u007f]/.test(v);
+function boundProfile(raw:unknown,s:Session):ListenerProfile{
+ const p=parseListenerProfile(raw);
+ if(!p||p.userId!==s.userId||p.phoneE164!==TEST_PHONE||!isListenerLanguage(p.preferredLanguage))throw new ListenerError(502);
+ return p;
+}
+export async function profile(base:string|null,s:Session,signal:AbortSignal,transport:Fetcher=fetch){
+ const r=await send(base,"/profile",{method:"GET",headers:auth(s)},signal,transport);
+ return boundProfile(await json(r),s);
+}
+export async function saveProfile(base:string|null,s:Session,input:ListenerProfilePatch,signal:AbortSignal,transport:Fetcher=fetch){
+ if(!isRecord(input)||Object.keys(input).length!==4||!["username","displayName","countryCode","biography"].every(k=>Object.hasOwn(input,k))||
+  typeof input.username!=="string"||!privateText(input.displayName,120)||!privateText(input.biography,500)||!privateText(input.countryCode,2))throw new ListenerError(400);
+ const username=input.username.trim().toLowerCase(),displayName=input.displayName?.trim()||null,biography=input.biography?.trim()||null,countryCode=input.countryCode?.trim().toUpperCase()||null;
+ if(!/^[a-z0-9_.-]{3,50}$/.test(username)||(countryCode!==null&&!/^[A-Z]{2}$/.test(countryCode)))throw new ListenerError(400);
+ const clean={username,displayName,countryCode,biography};
+ const r=await send(base,"/profile",{...post(clean,auth(s)),method:"PATCH"},signal,transport);
+ const p=boundProfile(await json(r),s);
+ if(p.username!==username||p.displayName!==displayName||p.countryCode!==countryCode||p.biography!==biography)throw new ListenerError(502);
+ return p;
+}
+export async function removeAvatar(base:string|null,s:Session,confirmed:boolean,signal:AbortSignal,transport:Fetcher=fetch){
+ if(!confirmed)throw new ListenerError(400);
+ const r=await send(base,"/profile/avatar",{method:"DELETE",headers:auth(s)},signal,transport);
+ const p=boundProfile(await json(r),s);if(p.hasAvatar)throw new ListenerError(502);return p;
+}
+export async function language(base:string|null,s:Session,preferredLanguage:ListenerLanguage,signal:AbortSignal,transport:Fetcher=fetch){
+ if(!isListenerLanguage(preferredLanguage))throw new ListenerError(400);
+ const r=await send(base,"/settings/language",{...post({preferredLanguage},auth(s)),method:"PATCH"},signal,transport);
+ const v=parseLanguageResult(await json(r));if(!v||v.preferredLanguage!==preferredLanguage)throw new ListenerError(502);return v;
+}
+export async function revokeOthers(base:string|null,s:Session,confirmed:boolean,signal:AbortSignal,transport:Fetcher=fetch){
+ if(!confirmed)throw new ListenerError(400);
+ const r=await send(base,"/settings/sessions/revoke-others",post({},auth(s)),signal,transport);
+ const result=parseRevokeOthersResult(await json(r));if(!result)throw new ListenerError(502);return result;
+}
+export async function requestDeletion(base:string|null,s:Session,confirmed:boolean,signal:AbortSignal,transport:Fetcher=fetch){
+ if(!confirmed)throw new ListenerError(400);
+ const r=await send(base,"/settings/deletion/request",post({confirmed:true},auth(s)),signal,transport);
+ const result=parseDeletionChallenge(await json(r));if(!result||r.status!==202||result.expiresInSeconds<1)throw new ListenerError(502);return result;
+}
+export async function confirmDeletion(base:string|null,s:Session,challengeId:string,code:string,confirmation:string,signal:AbortSignal,transport:Fetcher=fetch){
+ if(confirmation!=="SUPPRIMER"||!isDeletionChallengeId(challengeId)||!/^\d{6}$/.test(code))throw new ListenerError(400);
+ const r=await send(base,"/settings/deletion/confirm",post({confirmed:true,challengeId,code},auth(s)),signal,transport);
+ const result=parseDeletionResult(await json(r));if(!result)throw new ListenerError(502);return result;
 }

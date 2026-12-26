@@ -1,10 +1,12 @@
 import React,{useEffect,useMemo,useRef,useState,type ComponentProps} from "react";
-import {ActivityIndicator,AppState,Pressable,RefreshControl,ScrollView,StyleSheet,Text,TextInput,View,useColorScheme} from "react-native";
+import {ActivityIndicator,AppState,Platform,Pressable,RefreshControl,ScrollView,StyleSheet,Text,TextInput,View,useColorScheme} from "react-native";
 import {SafeAreaProvider,SafeAreaView} from "react-native-safe-area-context";
 import {StatusBar} from "expo-status-bar";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import {useAudioPlayer,useAudioPlayerStatus,setAudioModeAsync} from "expo-audio";
 import ListenerLibrary from "./src/ListenerLibrary";
+import CatalogCollectionActions from "./src/CatalogCollectionActions";
+import {mobileApi,type Session} from "./src/listener";
 import {loadCatalog,localBase,previewAvailable,type Filter,type Market,type ReleaseDetail,type Track} from "./src/catalog";
 
 type Palette={bg:string;card:string;line:string;text:string;muted:string;accent:string;soft:string;inverse:string};
@@ -27,6 +29,9 @@ function Art({big=false,p}:{big?:boolean;p:Palette}){
 function Screen(){
  const deviceTheme=useColorScheme(),[choice,setChoice]=useState<"light"|"dark"|null>(null),isDark=(choice??deviceTheme??"dark")==="dark";
  const p=isDark?dark:light,s=useMemo(()=>styles(p),[p]);
+ const [mobileSession,setMobileSession]=useState<Session|null>(null),[authReset,setAuthReset]=useState(0);
+ const mobileAuthBase=mobileApi(__DEV__,Platform.OS==="android"||Platform.OS==="ios");
+ function expireSession(){setMobileSession(null);setAuthReset(n=>n+1);}
  const [tab,setTab]=useState<Tab>("home"),[market,setMarket]=useState<Market>(""),[filter,setFilter]=useState<Filter>(""),[query,setQuery]=useState(""),[debounced,setDebounced]=useState(""),[revision,setRevision]=useState(0);
  const [state,setState]=useState<{key:string;items:ReleaseDetail[];error:boolean}|null>(null),[selected,setSelected]=useState<ReleaseDetail|null>(null),[artist,setArtist]=useState<string|null>(null);
  const base=localBase(__DEV__),key=market+":"+filter+":"+(tab==="search"?debounced:"")+":"+revision;
@@ -89,14 +94,14 @@ function Screen(){
   <StatusBar style={isDark?"light":"dark"}/>
   <View style={s.header}><View style={s.brandmark}><Icon name="musical-notes" color={p.inverse} size={24}/></View><View style={s.grow}><Text style={s.brand}>KÖDÖRÖ</Text><Text style={s.brandSub}>M U S I C</Text></View><Pressable accessibilityRole="button" accessibilityLabel={isDark?"Activer le mode clair":"Activer le mode sombre"} onPress={()=>setChoice(isDark?"light":"dark")} style={s.square}><Icon name={isDark?"sunny-outline":"moon-outline"} color={p.accent}/></Pressable></View>
   <ScrollView style={s.grow} contentContainerStyle={s.scroll} refreshControl={tab!=="library"?<RefreshControl refreshing={!!base&&!current} onRefresh={refresh} tintColor={p.accent}/>:undefined}>
-   <ListenerLibrary active={!!base&&tab==="library"} p={p} onDiscover={()=>changeTab("home")}/>
+   <ListenerLibrary active={!!base&&tab==="library"} p={p} onDiscover={()=>changeTab("home")} onSession={setMobileSession} authReset={authReset}/>
    {!base?<View style={s.panel}><Icon name="shield-checkmark-outline" color={p.accent} size={36}/><Text style={s.h2}>Version de développement</Text><Text style={s.muted}>Le service mobile de production n’est pas encore activé.</Text></View>:
    tab==="library"?null:
    selected?<View style={s.stack}>
     <Pressable accessibilityRole="button" onPress={()=>{stop();setSelected(null);}} style={s.inline}><Icon name="arrow-back" color={p.accent} size={19}/><Text style={s.accent}>Retour au catalogue</Text></Pressable>
-    <View style={s.panel}><Art big p={p}/><Text style={s.kicker}>{labels[selected.release.type].toUpperCase()}</Text><Text style={s.h1}>{selected.release.title}</Text><Text style={s.muted}>{credits(selected)}</Text>{publisher(selected)&&<Text style={s.accent}>Publié par {publisher(selected)}</Text>}</View>
+    <View style={s.panel}><Art big p={p}/><Text style={s.kicker}>{labels[selected.release.type].toUpperCase()}</Text><Text style={s.h1}>{selected.release.title}</Text><Text style={s.muted}>{credits(selected)}</Text>{publisher(selected)&&<Text style={s.accent}>Publié par {publisher(selected)}</Text>}<CatalogCollectionActions base={mobileAuthBase} session={mobileSession} kind="RELEASE" id={selected.release.id} p={p} onConnect={()=>changeTab("library")} onUnauthorized={expireSession}/></View>
     <Text style={s.h2}>Titres de la sortie</Text>
-    {selected.tracks.length===0?<Text style={s.muted}>Aucune piste publique disponible.</Text>:selected.tracks.map(t=><View key={t.id} style={s.row}><Icon name="musical-note-outline" color={p.accent}/><View style={s.grow}><Text style={s.bold}>{t.title}</Text><Text style={s.tiny}>Extrait public · 30 s max.</Text></View><Pressable accessibilityRole="button" accessibilityLabel={"Écouter l’extrait gratuit de "+t.title} disabled={previewBusy} style={s.square} onPress={()=>void startPreview(selected,t)}><Icon name="play-circle" color={p.accent} size={32}/></Pressable></View>)}
+    {selected.tracks.length===0?<Text style={s.muted}>Aucune piste publique disponible.</Text>:selected.tracks.map(t=><View key={t.id} style={s.row}><Icon name="musical-note-outline" color={p.accent}/><View style={s.grow}><Text style={s.bold}>{t.title}</Text><Text style={s.tiny}>Extrait public · 30 s max.</Text><CatalogCollectionActions base={mobileAuthBase} session={mobileSession} kind="RECORDING" id={t.id} p={p} onConnect={()=>changeTab("library")} onUnauthorized={expireSession}/></View><Pressable accessibilityRole="button" accessibilityLabel={"Écouter l’extrait gratuit de "+t.title} disabled={previewBusy} style={s.square} onPress={()=>void startPreview(selected,t)}><Icon name="play-circle" color={p.accent} size={32}/></Pressable></View>)}
    </View>:
    <View style={s.stack}>
     <View><Text style={s.kicker}>CENTRAFRIQUE · CÔTE D’IVOIRE</Text><Text style={s.h1}>{tab==="home"?"Nos rythmes.\nNos talents.":"Explorer la musique"}</Text><Text style={s.muted}>{tab==="home"?"La musique africaine, au cœur de la découverte.":"Recherche les titres publiés du catalogue."}</Text></View>

@@ -2,14 +2,19 @@ import React,{useCallback,useEffect,useRef,useState} from "react";
 import {ActivityIndicator,AppState,Platform,Pressable,Text,TextInput,View} from "react-native";
 import {useAudioPlayer,useAudioPlayerStatus} from "expo-audio";
 import {completeOtp,ListenerError,logout,mobileApi,PRIVACY,privateSource,purchases,readSession,requestOtp,TERMS,TEST_PHONE,tracks,type Session} from "./listener";
+import LibraryExtras from "./LibraryExtras";
+import ListenerProfile from "./ListenerProfile";
+import type {DeletionResult} from "./settings-contract";
 import type {Purchase} from "./purchases-contract";
 import type {PurchasedTrack} from "./purchased-tracks-contract";
 type Palette={bg:string;card:string;line:string;text:string;muted:string;accent:string;soft:string;inverse:string};
 type Challenge={id:string;end:number;resend:number};
 const fmt=(n:number)=>Math.max(0,Math.floor(n/60))+":"+String(Math.max(0,Math.floor(n%60))).padStart(2,"0");
 function explain(e:unknown){return e instanceof ListenerError?({400:"Requête ou code invalide. Demande un nouveau code si nécessaire.",401:"Ta session a expiré. Reconnecte-toi.",403:"Accès refusé.",404:"Ce service local est indisponible.",409:"Connexion non terminée.",429:"Trop de tentatives. Patiente.",502:"Réponse du service non valide.",503:"Le simulateur local est indisponible."} as Record<number,string>)[e.status]??"Service indisponible.": "Connexion locale indisponible. Vérifie l’API et le port 4000.";}
-export default function ListenerLibrary({active,p,onDiscover}:{active:boolean;p:Palette;onDiscover:()=>void}){
+export default function ListenerLibrary({active,p,onDiscover,onSession,authReset}:{active:boolean;p:Palette;onDiscover:()=>void;onSession:(session:Session|null)=>void;authReset:number}){
  const base=mobileApi(__DEV__,Platform.OS==="android"||Platform.OS==="ios");
+ const [area,setArea]=useState<"purchases"|"favorites"|"playlists"|"history"|"profile">("purchases");
+ const [deleted,setDeleted]=useState<DeletionResult|null>(null);
  const [session,setSession]=useState<Session|null>(null),sr=useRef<Session|null>(null);
  const [accepted,setAccepted]=useState(false),[challenge,setChallenge]=useState<Challenge|null>(null),[code,setCode]=useState(""),[clock,setClock]=useState(Date.now());
  const [busy,setBusy]=useState(false),[error,setError]=useState(""),[items,setItems]=useState<Purchase[]|null>(null),[next,setNext]=useState<string|null>(null);
@@ -17,9 +22,10 @@ export default function ListenerLibrary({active,p,onDiscover}:{active:boolean;p:
  const op=useRef<AbortController|null>(null),activeRef=useRef(active);activeRef.current=active;
  const player=useAudioPlayer(null,{downloadFirst:false}),status=useAudioPlayerStatus(player);
  const stop=useCallback(()=>{try{player.pause();player.replace(null);}catch{}setPlaying(null);},[player]);
- const clear=useCallback(()=>{sr.current=null;setSession(null);setItems(null);setNext(null);setSelected(null);setTracks([]);setCode("");setChallenge(null);setAccepted(false);stop();},[stop]);
- function assign(s:Session){sr.current=s;setSession(s);}
+ const clear=useCallback(()=>{sr.current=null;setSession(null);onSession(null);setArea("purchases");setItems(null);setNext(null);setSelected(null);setTracks([]);setCode("");setChallenge(null);setAccepted(false);stop();},[stop,onSession]);
+ function assign(s:Session){sr.current=s;setSession(s);onSession(s);setDeleted(null);}
  function cancel(){op.current?.abort();op.current=null;setBusy(false);}
+ useEffect(()=>{if(authReset>0){cancel();clear();}},[authReset,clear]);
  const run=useCallback(async (job:(signal:AbortSignal)=>Promise<void>)=>{
   if(op.current||!activeRef.current)return;
   const ctrl=new AbortController();op.current=ctrl;setBusy(true);setError("");
@@ -31,7 +37,7 @@ export default function ListenerLibrary({active,p,onDiscover}:{active:boolean;p:
  const live=(sig:AbortSignal)=>!sig.aborted&&activeRef.current;
  const refresh=useCallback(()=>{const s=sr.current;if(!s)return;stop();setSelected(null);setTracks([]);setItems(null);setNext(null);
   void run(async sig=>{const valid=await readSession(base,s,sig);if(sig.aborted||!activeRef.current)return;assign(valid);const result=await purchases(base,valid,null,sig);if(!sig.aborted&&activeRef.current){setItems(result.items);setNext(result.nextCursor);}});
- },[base,run,stop]);
+ },[base,run,stop,onSession]);
  useEffect(()=>{if(active){refresh();}else{cancel();stop();setSelected(null);setTracks([]);setCode("");setChallenge(null);setAccepted(false);}return()=>{op.current?.abort();op.current=null;};},[active,refresh,stop]);
  useEffect(()=>{const sub=AppState.addEventListener("change",state=>{if(state!=="active"){cancel();stop();setCode("");setChallenge(null);setItems(null);setSelected(null);setTracks([]);}else if(activeRef.current)refresh();});return()=>sub.remove();},[refresh,stop]);
  useEffect(()=>{if(!active)return;const t=setInterval(()=>{setClock(Date.now());if(sr.current&&Date.parse(sr.current.expiresAt)<=Date.now()){cancel();clear();}},1000);return()=>clearInterval(t);},[active,clear]);
@@ -47,6 +53,7 @@ export default function ListenerLibrary({active,p,onDiscover}:{active:boolean;p:
  function signout(){if(!session)return;const previous=session;stop();void run(async sig=>{try{await logout(base,previous,sig);}finally{if(live(sig))clear();}});}
  return <View style={{gap:14}}>
   <Text style={heading}>Ma bibliothèque</Text>
+  {deleted&&<View style={panel}><Text style={text}>Compte de test supprimé.</Text>{deleted.avatarCleanupPending&&<Text style={muted}>Nettoyage de la photo encore en attente.</Text>}{btn("Fermer",()=>setDeleted(null),false,true)}</View>}
   {!base?<View style={panel}><Text style={muted}>Authentification mobile de production non activée.</Text></View>:!session?<View style={panel}>
    <Text style={{...text,fontWeight:"800"}}>{challenge?"Saisir le code de connexion":"Connexion auditeur"}</Text><Text style={muted}>Environnement de test local uniquement. Aucun SMS réel ni paiement.</Text>
    <Text style={text}>{TEST_PHONE}</Text>
@@ -60,7 +67,8 @@ export default function ListenerLibrary({active,p,onDiscover}:{active:boolean;p:
    </>}
   </View>:<>
    <View style={panel}><Text style={text}>Compte : {session.username}</Text><Text style={muted}>Session locale, conservée uniquement en mémoire. Les achats sont ceux du compte sur le serveur.</Text>{btn("Se déconnecter",signout,busy,true)}</View>
-   {selected?<View style={panel}><Text style={heading}>{selected.title}</Text>{btn("Retour à mes achats",()=>{stop();setSelected(null);setTracks([]);},busy,true)}{trackList.map(t=><View key={t.recordingId} style={{gap:8}}><Text style={text}>{t.trackNumber}. {t.title}</Text>{btn("Écouter",()=>play(t),busy)}</View>)}
+   <View style={{flexDirection:"row",flexWrap:"wrap",gap:8}}>{([["purchases","Achats"],["favorites","Favoris"],["playlists","Playlists"],["history","Historique"],["profile","Profil"]] as const).map(([a,label])=><Pressable key={a} accessibilityRole="tab" accessibilityState={{selected:area===a}} disabled={busy} onPress={()=>{stop();setSelected(null);setTracks([]);setArea(a);}} style={{padding:10,borderRadius:20,borderWidth:1,borderColor:area===a?p.accent:p.line,backgroundColor:area===a?p.soft:p.card}}><Text style={{color:area===a?p.accent:p.text,fontWeight:"700"}}>{label}</Text></Pressable>)}</View>
+   {area==="profile"?<ListenerProfile key={session.userId} base={base} session={session} p={p} onUnauthorized={clear} onUpdated={next=>{if(sr.current&&sr.current.userId===next.userId&&sr.current.username!==next.username)assign({...sr.current,username:next.username});}} onDeleted={result=>{clear();setDeleted(result);}}/>:area!=="purchases"?<LibraryExtras key={session.userId+":"+area} area={area} base={base} session={session} p={p} onUnauthorized={clear}/>:selected?<View style={panel}><Text style={heading}>{selected.title}</Text>{btn("Retour à mes achats",()=>{stop();setSelected(null);setTracks([]);},busy,true)}{trackList.map(t=><View key={t.recordingId} style={{gap:8}}><Text style={text}>{t.trackNumber}. {t.title}</Text>{btn("Écouter",()=>play(t),busy)}</View>)}
    {playing&&<View style={panel}><Text style={text}>{playing.title}</Text><Text style={muted}>Écoute privée · {fmt(status.currentTime||0)}</Text>{btn(status.playing?"Pause":"Reprendre",()=>{if(status.playing)player.pause();else if(status.didJustFinish)void player.seekTo(0).then(()=>player.play()).catch(()=>stop());else player.play();})}{btn("Fermer le lecteur",stop,false,true)}</View>}
    </View>:<View style={panel}><Text style={{...text,fontWeight:"800"}}>Mes achats</Text>{btn("Actualiser",refresh,busy,true)}
     {items===null?<Text style={muted}>Chargement de la bibliothèque…</Text>:items.length===0?<Text style={muted}>Aucun achat disponible pour ce compte.</Text>:items.map(i=><View key={i.id} style={{gap:8,paddingVertical:8,borderBottomWidth:1,borderColor:p.line}}><Text style={text}>{i.title}</Text><Text style={muted}>{i.releaseType} · {i.simulation?"Achat de test ("+i.simulatedAmount+" FCFA simulés)":"Achat enregistré"}</Text>{i.simulation?btn("Voir les titres",()=>open(i),busy):<Text style={muted}>Lecture non activée dans ce prototype.</Text>}</View>)}
