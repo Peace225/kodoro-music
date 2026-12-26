@@ -1,0 +1,16 @@
+{
+  "expo": {
+    "name": "KÖDÖRÖ Music",
+    "slug": "kodoro-music-mobile",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "automatic",
+    "scheme": "kodoro-music",
+    "android": {
+      "package": "com.kodoromusic.app",
+      "blockedPermissions": ["android.permission.RECORD_AUDIO"]
+    },
+    "ios": {"bundleIdentifier": "com.kodoromusic.app"},
+    "plugins": [["expo-audio", {"microphonePermission": false, "recordAudioAndroid": false, "enableBackgroundPlayback": false, "enableBackgroundRecording": false}]]
+  }
+}
