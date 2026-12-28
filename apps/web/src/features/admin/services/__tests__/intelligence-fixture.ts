@@ -1,0 +1,2 @@
+import type {IntelligenceSnapshot} from "../staff-intelligence-contract";
+export const sample: IntelligenceSnapshot={mode:"RULES_ONLY",audio:{artistFiles:"2",officialFiles:"1",pending:"1",stale:"1",passed:"1",review:"1",duplicateGroups:"1",duplicateFiles:"2"},fraud:{simulations:"2",chargedRows:"0",invalidAmountRows:"0",offerMismatchRows:"0",receiptLinkedRows:"1",revokedRights:"1"},checkedAt:"2026-12-28T18:15:00Z",audioModelEnabled:false,fraudModelEnabled:false,paymentEnabled:false,payoutEnabled:false,automaticSanctions:false};

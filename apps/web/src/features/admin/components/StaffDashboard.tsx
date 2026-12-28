@@ -1,5 +1,7 @@
 "use client";
 import {ThemeToggle} from "@/components/theme/ThemeToggle";
+import {StaffIntelligencePanel} from "./StaffIntelligencePanel";
+import {StaffAcademyPanel} from "./StaffAcademyPanel";
 import {StaffSupervisionPanel} from "./StaffSupervisionPanel";
 import {StaffMarketsPanel} from "./StaffMarketsPanel";
 import {StaffCommissionPanel} from "./StaffCommissionPanel";
@@ -22,9 +24,9 @@ const names={ASSISTED_PUBLICATION:"Publication assistée",BOOST_7D:"Boost de vis
 const descriptions={ASSISTED_PUBLICATION:"Accompagnement éditorial officiel",BOOST_7D:"Mise en avant pendant 7 jours",CAMPAIGN_30D:"Visibilité pendant 30 jours"} as const;
 const money=(n:number)=>n.toLocaleString("fr-FR")+" FCFA";
 type StaffState="loading"|"guest"|"ready"|"unavailable";
-type Section="overview"|"supervision"|"artists"|"audio"|"official"|"promotion"|"pricing"|"security"|"officialCatalog"|"artistRequests"|"professionalRequests"|"organizationRequests"|"listeners"|"releaseReview"|"localPublication"|"finance"|"commission"|"markets";
+type Section="overview"|"supervision"|"intelligence"|"academy"|"artists"|"audio"|"official"|"promotion"|"pricing"|"security"|"officialCatalog"|"artistRequests"|"professionalRequests"|"organizationRequests"|"listeners"|"releaseReview"|"localPublication"|"finance"|"commission"|"markets";
 const groups=[
- {label:"Pilotage",items:[{id:"overview",label:"Vue d’ensemble",Icon:LayoutDashboard},{id:"supervision",label:"Supervision globale",Icon:Activity},{id:"markets",label:"Marchés & devises",Icon:Settings2}]},
+ {label:"Pilotage",items:[{id:"overview",label:"Vue d’ensemble",Icon:LayoutDashboard},{id:"supervision",label:"Supervision globale",Icon:Activity},{id:"intelligence",label:"KÖDÖRÖ AI · Confiance",Icon:ShieldCheck},{id:"markets",label:"Marchés & devises",Icon:Settings2}]},
  {label:"Gestion musicale",items:[
   {id:"artists",label:"Artistes & projets",Icon:UsersRound},
   {id:"artistRequests",label:"Demandes artistes",Icon:Inbox},
@@ -38,12 +40,13 @@ const groups=[
  ]},
  {label:"Services & marketing",items:[
   {id:"pricing",label:"Tarifs",Icon:Tag},
+  {id:"academy",label:"Academy · formations",Icon:BriefcaseBusiness},
   {id:"promotion",label:"Promotion",Icon:Sparkles}
  ]},
  {label:"Finance & revenus",items:[{id:"finance",label:"Ventes & trésorerie",Icon:Wallet},{id:"commission",label:"Commissions & répartition",Icon:Settings2}]},
  {label:"Administration",items:[{id:"listeners",label:"Comptes auditeurs",Icon:UsersRound},{id:"security",label:"Accès staff",Icon:Settings2}]}
 ] as const;
-const sectionLabel:Record<Section,string>={overview:"Vue d’ensemble",supervision:"Supervision globale",artists:"Artistes & projets",audio:"Audios",official:"Publications officielles",promotion:"Promotion",pricing:"Tarifs",security:"Accès staff",officialCatalog:"Catalogue KÖDÖRÖ",artistRequests:"Demandes artistes",professionalRequests:"Demandes professionnels",organizationRequests:"Demandes organisations",listeners:"Comptes auditeurs",releaseReview:"Sorties à valider",localPublication:"Publication locale",finance:"Ventes & trésorerie",commission:"Commissions & répartition",markets:"Marchés & devises"};
+const sectionLabel:Record<Section,string>={overview:"Vue d’ensemble",supervision:"Supervision globale",intelligence:"KÖDÖRÖ AI · Confiance",academy:"Academy · formations",artists:"Artistes & projets",audio:"Audios",official:"Publications officielles",promotion:"Promotion",pricing:"Tarifs",security:"Accès staff",officialCatalog:"Catalogue KÖDÖRÖ",artistRequests:"Demandes artistes",professionalRequests:"Demandes professionnels",organizationRequests:"Demandes organisations",listeners:"Comptes auditeurs",releaseReview:"Sorties à valider",localPublication:"Publication locale",finance:"Ventes & trésorerie",commission:"Commissions & répartition",markets:"Marchés & devises"};
 function allowed(role:StaffDashboard["role"],section:Section){
  if(section==="overview"||section==="security"||role==="SUPER_ADMIN")return true;
  if(section==="releaseReview")return role==="EDITORIAL_MANAGER";
@@ -283,7 +286,7 @@ export function StaffDashboardPage(){
      <div className={styles.dashboardTitle}><div><p className={styles.eyebrow}>ESPACE STAFF / ADMINISTRATION</p><h1>{section==="overview"?"Dashboard administrateur":sectionLabel[section]}</h1></div><span className={styles.mutedBadge}>Session privée</span></div>
      {error&&<p className={styles.error} role="alert">{error}</p>}{busy&&<p className={styles.feedback} role="status">Actualisation…</p>}
      <AnimatePresence mode="wait" initial={false}><motion.div key={section} {...animation} exit={reduced?{opacity:1}:{opacity:0,y:-5}}>
-      {section==="overview"?<Overview data={data} select={choose}/>:section==="supervision"?<StaffSupervisionPanel select={choose}/>:section==="pricing"?<Pricing data={data} onTariff={changeTariff}/>:section==="promotion"?<StaffPromotionPanel key="marketing" scope="MARKETING"/>:section==="official"?<StaffPromotionPanel key="editorial" scope="EDITORIAL"/>:section==="artists"?<Artists data={data}/>:section==="security"?<Security data={data} onChange={changeMember}/>:section==="officialCatalog"?<OfficialCatalogPanel role={data.role}/>:section==="artistRequests"?<StaffAccountsPanel key="artists" kind="LIST_ARTISTS"/>:section==="professionalRequests"?<StaffProfessionalPanel/>:section==="organizationRequests"?<StaffOrganizationPanel/>:section==="listeners"?<StaffAccountsPanel key="users" kind="LIST_USERS"/>:section==="releaseReview"?<StaffReleasePanel/>:section==="localPublication"?<LocalPublicationPanel/>:section==="finance"?<StaffFinancePanel/>:section==="commission"?<StaffCommissionPanel/>:section==="markets"?<StaffMarketsPanel/>:<Audio data={data}/>}
+      {section==="overview"?<Overview data={data} select={choose}/>:section==="supervision"?<StaffSupervisionPanel select={choose}/>:section==="intelligence"?<StaffIntelligencePanel/>:section==="academy"?<StaffAcademyPanel/>:section==="pricing"?<Pricing data={data} onTariff={changeTariff}/>:section==="promotion"?<StaffPromotionPanel key="marketing" scope="MARKETING"/>:section==="official"?<StaffPromotionPanel key="editorial" scope="EDITORIAL"/>:section==="artists"?<Artists data={data}/>:section==="security"?<Security data={data} onChange={changeMember}/>:section==="officialCatalog"?<OfficialCatalogPanel role={data.role}/>:section==="artistRequests"?<StaffAccountsPanel key="artists" kind="LIST_ARTISTS"/>:section==="professionalRequests"?<StaffProfessionalPanel/>:section==="organizationRequests"?<StaffOrganizationPanel/>:section==="listeners"?<StaffAccountsPanel key="users" kind="LIST_USERS"/>:section==="releaseReview"?<StaffReleasePanel/>:section==="localPublication"?<LocalPublicationPanel/>:section==="finance"?<StaffFinancePanel/>:section==="commission"?<StaffCommissionPanel/>:section==="markets"?<StaffMarketsPanel/>:<Audio data={data}/>}
      </motion.div></AnimatePresence>
      <footer className={styles.adminFooter}>KÖDÖRÖ MUSIC OFFICIEL <span>Administration locale · Aucune publication ni paiement réel</span></footer>
     </div>

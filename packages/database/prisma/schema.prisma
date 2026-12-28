@@ -425,6 +425,7 @@ model ListenerProfile {
   organizationWorkspaceRequest OrganizationWorkspaceRequest?
   businessMarketplaceOffers MusicBusinessOffer[]
   businessMarketplaceRequests MusicBusinessRequest[]
+  academyEnrollments AcademyEnrollment[]
   artistStudioDrafts ArtistStudioDraft[]
 
   artistWorkspaceProfile ArtistWorkspaceProfile?
@@ -1519,6 +1520,8 @@ model StaffLocalIdentity {
   artistReleaseDecisions ArtistStaffReleaseDecision[]
   artistPublicationAudit ArtistStaffPublicationAudit[]
 
+  academyCourses AcademyCourse[]
+
   @@map("staff_local_identities")
   localCatalogPublications LocalCatalogPublication[] @relation("LocalPublisher")
   withdrawnLocalPublications LocalCatalogPublication[] @relation("LocalWithdrawer")
@@ -1925,4 +1928,37 @@ model MusicBusinessRequest {
   @@unique([offerId, requesterId])
   @@index([requesterId, createdAt])
   @@map("music_business_requests")
+}
+
+
+model AcademyCourse {
+  id String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  version String @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  title String @db.VarChar(120)
+  summary String @db.VarChar(800)
+  category String @db.VarChar(16)
+  level String @db.VarChar(16)
+  lessons Json
+  status String @default("DRAFT") @db.VarChar(12)
+  createdBy String @db.Uuid
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime @default(now()) @db.Timestamptz(3)
+  publishedAt DateTime? @db.Timestamptz(3)
+  author StaffLocalIdentity @relation(fields: [createdBy], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  enrollments AcademyEnrollment[]
+  @@index([status, updatedAt])
+  @@map("academy_courses")
+}
+
+model AcademyEnrollment {
+  courseId String @db.Uuid
+  userId String @db.Uuid
+  completedCount Int @default(0)
+  enrolledAt DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime @default(now()) @db.Timestamptz(3)
+  course AcademyCourse @relation(fields: [courseId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  learner ListenerProfile @relation(fields: [userId], references: [userId], onDelete: Cascade, onUpdate: Cascade)
+  @@id([courseId, userId])
+  @@index([userId, updatedAt])
+  @@map("academy_enrollments")
 }

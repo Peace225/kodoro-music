@@ -1,3 +1,7 @@
+import {StaffIntelligenceController} from "./staff-intelligence.controller";
+import {StaffIntelligenceService} from "./services/staff-intelligence.service";
+import {MusicAcademyController} from "./music-academy.controller";
+import {MusicAcademyService} from "./services/music-academy.service";
 import {MusicPaySimulationController} from "./music-pay-simulation.controller";
 import {MusicPaySimulationService} from "./services/music-pay-simulation.service";
 import {MusicBusinessMarketplaceController} from "./music-business-marketplace.controller";
@@ -111,10 +115,12 @@ import {StaffSupervisionService} from "./services/staff-supervision.service";
 
 @Module({
   imports: [DatabaseModule, ThrottlerModule.forRoot([{ ttl: 60_000, limit: 20 }])],
-  controllers: [MusicPaySimulationController, MusicBusinessMarketplaceController, StaffSupervisionController, OrganizationBusinessController, ProfessionalBusinessController, OrganizationWorkspaceController, ProfessionalWorkspaceController, PhoneRegistrationController, ListenerExpressController, ListenerProfileController, ListenerSettingsController, ListenerFavoritesController, ListenerPlaylistsController, ListenerHistoryController, ArtistAccessController, ArtistDraftsController, ArtistAudioController, ArtistPreviewController, ArtistAccountController, ReleaseReviewController, ReleaseCommerceController, ListenerPurchasesController, ArtistMobileMoneyController, ArtistRevenueController, ArtistPromotionController, LocalStaffController, OfficialCatalogController, StaffAccountsController, StaffFinanceController, StaffCommissionController, OfficialPreviewController, StaffPromotionController, StaffReleaseController, StaffArtistPreviewController, LocalPublicationController, LocalOfferController, LocalTestPurchaseController, PurchasedAudioController, LocalPreviewPermissionController, LocalPublicPreviewController],
+  controllers: [StaffIntelligenceController, MusicAcademyController, MusicPaySimulationController, MusicBusinessMarketplaceController, StaffSupervisionController, OrganizationBusinessController, ProfessionalBusinessController, OrganizationWorkspaceController, ProfessionalWorkspaceController, PhoneRegistrationController, ListenerExpressController, ListenerProfileController, ListenerSettingsController, ListenerFavoritesController, ListenerPlaylistsController, ListenerHistoryController, ArtistAccessController, ArtistDraftsController, ArtistAudioController, ArtistPreviewController, ArtistAccountController, ReleaseReviewController, ReleaseCommerceController, ListenerPurchasesController, ArtistMobileMoneyController, ArtistRevenueController, ArtistPromotionController, LocalStaffController, OfficialCatalogController, StaffAccountsController, StaffFinanceController, StaffCommissionController, OfficialPreviewController, StaffPromotionController, StaffReleaseController, StaffArtistPreviewController, LocalPublicationController, LocalOfferController, LocalTestPurchaseController, PurchasedAudioController, LocalPreviewPermissionController, LocalPublicPreviewController],
 
   providers: [
     StaffSupervisionService,
+    StaffIntelligenceService,
+    MusicAcademyService,
     MusicPaySimulationService,
     MusicBusinessMarketplaceService,
     OrganizationBusinessService,
