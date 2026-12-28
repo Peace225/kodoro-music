@@ -15,7 +15,7 @@ const navigation:ReadonlyArray<{group:string;items:ReadonlyArray<{id:Tab;label:s
  {group:"RESSOURCES",items:[{id:"finance",label:"Finances",icon:Wallet},{id:"academy",label:"Formation",icon:GraduationCap},{id:"settings",label:"Paramètres",icon:Settings}]},
 ];
 const sections={
- SERVICE:{title:"Mes prestations",one:"prestation",description:"Prépare tes offres privées, tarifs indicatifs et prestations. Aucune annonce n’est publiée ni achetée.",icon:BriefcaseBusiness},
+ SERVICE:{title:"Mes prestations",one:"prestation",description:"Prépare tes offres privées. Pour publier volontairement une annonce, ouvre la marketplace.",icon:BriefcaseBusiness},
  PROJECT:{title:"Projets & portfolio",one:"projet",description:"Organise tes réalisations, références et projets en cours dans ton carnet professionnel privé.",icon:FolderKanban},
  COLLABORATION:{title:"Collaborations",one:"collaboration",description:"Prépare tes idées de collaboration et notes de suivi. Aucun message, mandat ou contrat n’est envoyé.",icon:Handshake},
  OPPORTUNITY:{title:"Opportunités",one:"opportunité",description:"Enregistre les appels à projets et opportunités que tu souhaites suivre. Aucun appel à projets fictif.",icon:Compass},

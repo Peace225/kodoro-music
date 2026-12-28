@@ -26,6 +26,7 @@ const modules = [
   { href: studio, icon: AudioLines, title: "Brouillons et dépôt audio", detail: "Déposer, remplacer et analyser tes pistes privées." },
   { href: studio + "/account", icon: Disc3, title: "Profil et projets de sortie", detail: "Préparer un single, EP ou album et organiser les pistes." },
   { href: studio + "/revenues", icon: Wallet, title: "Relevé des revenus", detail: "Consulter les écritures confirmées et leur répartition." },
+  { href: studio + "/music-pay", icon: Wallet, title: "Music Pay · simulation", detail: "Suivre les achats simulés et calculer un retrait sans débit." },
   { href: studio + "/mobile-money", icon: Smartphone, title: "Mobile Money", detail: "Préparer le compte de versement. Retraits désactivés." },
 ];
 

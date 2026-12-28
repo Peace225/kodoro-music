@@ -27,6 +27,7 @@ export function ProfessionalWorkspaceShell({children}:{children:ReactNode}){
    <Link href={home} className={styles.brand} aria-label={"KÖDÖRÖ MUSIC, "+title}><span className={styles.mark}><Music2 size={24} aria-hidden="true"/></span><span><strong>KÖDÖRÖ MUSIC</strong><small>{title}</small></span></Link>
    <div className={styles.actions}>
     <Link href="/" className={styles.action}><ArrowLeft size={17} aria-hidden="true"/> Accueil</Link>
+    {(org||pro)&&<Link href="/business/marketplace" className={styles.action}>Marketplace</Link>}
     <ThemeToggle/>
     {account?.status==="authenticated"&&account.profile?<><span className={styles.identity}><UserRound size={17} aria-hidden="true"/>{account.profile.displayName||account.profile.username}</span><button className={styles.action} type="button" onClick={()=>void logout()} disabled={busy}><LogOut size={17} aria-hidden="true"/>{busy?"Déconnexion…":"Déconnexion"}</button></>:
       account?.status==="guest"?<Link href="/login" className={styles.action}>Connexion</Link>:null}

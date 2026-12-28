@@ -423,6 +423,8 @@ model ListenerProfile {
   artistAccessApplication ArtistAccessApplication?
   professionalWorkspaceRequest ProfessionalWorkspaceRequest?
   organizationWorkspaceRequest OrganizationWorkspaceRequest?
+  businessMarketplaceOffers MusicBusinessOffer[]
+  businessMarketplaceRequests MusicBusinessRequest[]
   artistStudioDrafts ArtistStudioDraft[]
 
   artistWorkspaceProfile ArtistWorkspaceProfile?
@@ -1887,4 +1889,40 @@ model OrganizationBusinessEntry {
   organization OrganizationWorkspaceRequest @relation(fields: [userId], references: [userId], onDelete: Cascade, onUpdate: Cascade)
   @@index([userId, kind, updatedAt])
   @@map("organization_business_entries")
+}
+
+
+model MusicBusinessOffer {
+  id String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  ownerId String @db.Uuid
+  providerKind String @db.VarChar(16)
+  displayName String @db.VarChar(120)
+  countryCode String @db.Char(2)
+  title String @db.VarChar(120)
+  description String @db.VarChar(800)
+  priceMode String @db.VarChar(8)
+  amount Int?
+  currency String? @db.Char(3)
+  status String @default("ACTIVE") @db.VarChar(8)
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  owner ListenerProfile @relation(fields: [ownerId], references: [userId], onDelete: Cascade, onUpdate: Cascade)
+  requests MusicBusinessRequest[]
+  @@index([ownerId, status])
+  @@index([status, createdAt])
+  @@map("music_business_offers")
+}
+
+model MusicBusinessRequest {
+  id String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  offerId String @db.Uuid
+  requesterId String @db.Uuid
+  requesterName String @db.VarChar(120)
+  message String @db.VarChar(600)
+  status String @default("PENDING") @db.VarChar(12)
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  offer MusicBusinessOffer @relation(fields: [offerId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  requester ListenerProfile @relation(fields: [requesterId], references: [userId], onDelete: Cascade, onUpdate: Cascade)
+  @@unique([offerId, requesterId])
+  @@index([requesterId, createdAt])
+  @@map("music_business_requests")
 }
